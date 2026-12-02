@@ -1,18 +1,37 @@
 const databaseName = 'lvce-output-channels'
 const databaseVersion = 1
 const objectStoreName = 'chunks'
+const legacyDatabasePrefix = 'lvce-editor-extension-output:'
 const extensionPathChannelIdIndexName = 'extensionPath-channelId'
 
 interface OutputChunk {
   readonly channelId: string
   readonly extensionPath: string
+  readonly sessionId: string
   readonly text: string
 }
 
 let databasePromise: Promise<IDBDatabase> | undefined
+let sessionId: string | undefined
 
 const getExtensionPath = (): string => {
   return typeof location === 'undefined' ? 'test' : location.pathname
+}
+
+const createChunk = (extensionPath: string, channelId: string, text: string): OutputChunk => {
+  sessionId ||= crypto.getRandomValues(new Uint32Array(4)).join('-')
+  return { channelId, extensionPath, sessionId, text }
+}
+
+const deleteLegacyDatabases = async (): Promise<void> => {
+  // These databases contain output from previous sessions. Queue deletion without blocking
+  // new output on older clients that still have a legacy database open.
+  const databases = await indexedDB.databases()
+  for (const { name } of databases) {
+    if (name?.startsWith(legacyDatabasePrefix)) {
+      indexedDB.deleteDatabase(name)
+    }
+  }
 }
 
 const openDatabase = (): Promise<IDBDatabase> => {
@@ -26,7 +45,10 @@ const openDatabase = (): Promise<IDBDatabase> => {
       })
       objectStore.createIndex(extensionPathChannelIdIndexName, ['extensionPath', 'channelId'])
     }
-    request.onsuccess = () => resolve(request.result)
+    request.onsuccess = () => {
+      resolve(request.result)
+      deleteLegacyDatabases().catch(() => {})
+    }
   })
 }
 
@@ -61,7 +83,7 @@ export const append = async (channelId: string, text: string): Promise<void> => 
   const database = await getDatabase()
   const transaction = database.transaction(objectStoreName, 'readwrite')
   const extensionPath = getExtensionPath()
-  transaction.objectStore(objectStoreName).add({ channelId, extensionPath, text } satisfies OutputChunk)
+  transaction.objectStore(objectStoreName).add(createChunk(extensionPath, channelId, text))
   await waitForTransaction(transaction)
 }
 
@@ -94,7 +116,7 @@ export const replace = async (channelId: string, text: string): Promise<void> =>
   const objectStore = transaction.objectStore(objectStoreName)
   const extensionPath = getExtensionPath()
   deleteChannelChunks(objectStore, extensionPath, channelId, () => {
-    objectStore.add({ channelId, extensionPath, text } satisfies OutputChunk)
+    objectStore.add(createChunk(extensionPath, channelId, text))
   })
   await waitForTransaction(transaction)
 }
