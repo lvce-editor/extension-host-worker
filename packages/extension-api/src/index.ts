@@ -149,6 +149,7 @@ export {
   registerDefinitionProvider,
   registerDocumentSymbolProvider,
   registerImplementationProvider,
+  registerFileReferenceProvider,
   registerReferenceProvider,
   registerRenameProvider,
   registerSelectionProvider,

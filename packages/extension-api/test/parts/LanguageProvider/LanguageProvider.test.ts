@@ -2,6 +2,7 @@ import { deepStrictEqual, rejects, strictEqual, throws } from 'node:assert'
 import { afterEach, test } from 'node:test'
 import {
   executeLanguageProvider,
+  registerFileReferenceProvider,
   executeOrganizeImportsProvider,
   executeSourceActionProvider,
   registerCodeActionsProvider,
@@ -182,4 +183,23 @@ test('rejects invalid source action provider results', async () => {
     },
   })
   await rejects(executeSourceActionProvider({ languageId: 'typescript' }, 'source.addMissingImports'), /code actions must be of type array/)
+})
+
+test('registers a file reference provider independently of symbol references', async () => {
+  const textDocument = { languageId: 'typescript', text: 'export const value = 1', uri: '/value.ts' }
+  const provider = registerFileReferenceProvider({
+    id: 'test.fileReferences',
+    languageId: 'typescript',
+    provideFileReferences(document: unknown) {
+      strictEqual(document, textDocument)
+      return [{ uri: '/consumer.ts' }]
+    },
+  })
+  try {
+    deepStrictEqual(await executeLanguageProvider('file reference', 'provideFileReferences', textDocument), [{ uri: '/consumer.ts' }])
+    await rejects(executeLanguageProvider('reference', 'provideReferences', textDocument), /No reference provider found/)
+  } finally {
+    provider.dispose()
+  }
+  await rejects(executeLanguageProvider('file reference', 'provideFileReferences', textDocument), /No file reference provider found/)
 })
