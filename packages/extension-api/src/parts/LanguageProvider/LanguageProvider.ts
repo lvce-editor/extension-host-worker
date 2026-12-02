@@ -120,6 +120,8 @@ export const registerDocumentSymbolProvider = (provider: DocumentSymbolProvider)
   registerProvider('document symbol', provider, ['provideDocumentSymbols'])
 export const registerImplementationProvider = (provider: LanguageProvider): Disposable =>
   registerProvider('implementation', provider, ['provideImplementations'])
+export const registerFileReferenceProvider = (provider: LanguageProvider): Disposable =>
+  registerProvider('file reference', provider, ['provideFileReferences'])
 export const registerReferenceProvider = (provider: LanguageProvider): Disposable => registerProvider('reference', provider, ['provideReferences'])
 export const registerRenameProvider = (provider: LanguageProvider): Disposable => registerProvider('rename', provider, ['provideRename'])
 export const registerSelectionProvider = (provider: LanguageProvider): Disposable => registerProvider('selection', provider, ['provideSelections'])
