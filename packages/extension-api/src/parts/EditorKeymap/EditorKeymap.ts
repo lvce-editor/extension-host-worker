@@ -7,14 +7,20 @@ export interface EditorKeyBinding {
 }
 
 export interface EditorKeymapMode {
-  /** Keys use KeyboardEvent.key spelling, including case (for example, h, $, Escape). */
+  /**
+  Keys use KeyboardEvent.key spelling, including case (for example, h, $, Escape).
+  */
   readonly bindings: Readonly<Record<string, EditorKeyBinding>>
-  /** Suppress unbound text input, paste, Enter, Backspace and Delete in this mode. */
+  /**
+  Suppress unbound text input, paste, Enter, Backspace and Delete in this mode.
+  */
   readonly captureText?: boolean
 }
 
 export interface EditorKeymap {
-  /** Override cursor appearance while registered; disposal restores the workbench preference. */
+  /**
+  Override cursor appearance while registered; disposal restores the workbench preference.
+  */
   readonly cursorStyle?: 'block' | 'line'
   readonly initialMode: string
   readonly modes: Readonly<Record<string, EditorKeymapMode>>
@@ -25,7 +31,7 @@ export interface EditorKeymapHandle {
 }
 
 /** Pass an extension id to enable its static extension.json keyMap contribution.
- * Install one modal keymap in this application's text editors. Other inputs and modified shortcuts retain their normal behavior. */
+Install one modal keymap in this application's text editors. Other inputs and modified shortcuts retain their normal behavior. */
 export const registerEditorKeymap = async (keymap: EditorKeymap | string): Promise<EditorKeymapHandle> => {
   const id = await executeCommand('EditorKeymap.register', keymap)
   let disposed = false

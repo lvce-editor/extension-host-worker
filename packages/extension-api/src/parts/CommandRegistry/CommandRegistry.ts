@@ -7,7 +7,7 @@ import { ExtensionApiError } from '../ExtensionApiError/ExtensionApiError.ts'
 
 const commands: Record<string, RegisteredCommand> = Object.create(null)
 
-const assertCommand = (command: Command<readonly any[], unknown>): void => {
+const assertCommand = (command: Pick<Command<never[]>, 'id' | 'execute'>): void => {
   if (!command) {
     throw new ExtensionApiError('command is not defined')
   }
@@ -22,11 +22,11 @@ const assertCommand = (command: Command<readonly any[], unknown>): void => {
   }
 }
 
-export const registerCommand = (command: Command<readonly any[], unknown>): Disposable => {
+export const registerCommand = <Args extends readonly unknown[], Result>(command: Command<Args, Result>): Disposable => {
   assertCommand(command)
   commands[command.id] = {
     execute(...args: readonly unknown[]): unknown | Promise<unknown> {
-      return command.execute(...args)
+      return command.execute(...(args as Args))
     },
     id: command.id,
   }

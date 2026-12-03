@@ -1,7 +1,8 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'sample.quick-input'
+export const name = 'sample.quick-input-initial-value'
 
+// Skip reason: Requires the editor integration that activates the sample extension contribution.
 export const skip = true
 
 export const test: Test = async ({ expect, Extension, Locator, Main, QuickPick }) => {
@@ -12,7 +13,6 @@ export const test: Test = async ({ expect, Extension, Locator, Main, QuickPick }
   await QuickPick.setValue('>quickPickSample')
 
   // act
-  // @ts-ignore older published test-worker types don't include waitUntil yet
   await QuickPick.selectItem('Quick Pick Sample', { waitUntil: 'quickPick' })
 
   // assert

@@ -2,7 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'sample.isolated-extension-source-control-provider-error'
 
-const expectCommandToThrow = async (Command: any, expectedMessage: string): Promise<void> => {
+const expectCommandToThrow = async (Command: Pick<Parameters<Test>[0]['Command'], 'execute'>, expectedMessage: string): Promise<void> => {
   try {
     await Command.execute('ExtensionHost.executeCommand', 'isolatedSourceControlError.getChangedFiles')
   } catch (error) {

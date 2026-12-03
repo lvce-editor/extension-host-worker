@@ -2,9 +2,10 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'sample.quick-pick-cancel'
 
+// Skip reason: Requires the editor integration that activates the sample extension contribution.
 export const skip = 1
 
-export const test: Test = async ({ expect, Extension, Locator, QuickPick }) => {
+export const test: Test = async ({ expect, Extension, KeyBoard, Locator, QuickPick }) => {
   await Extension.addWebExtension(import.meta.resolve('../fixtures/sample.quick-pick'))
 
   const result = Locator('.StatusBarItem[name="quickpick.result"]')
@@ -18,9 +19,7 @@ export const test: Test = async ({ expect, Extension, Locator, QuickPick }) => {
   const quickPick = Locator('.QuickPick')
   await expect(quickPick).toBeVisible()
 
-  const input = quickPick.locator('input')
-  // @ts-ignore
-  await input.press('Escape')
+  await KeyBoard.press('Escape')
 
   await expect(quickPick).toBeHidden()
   await expect(result).toHaveText('canceled')

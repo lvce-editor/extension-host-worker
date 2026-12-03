@@ -2,9 +2,14 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'sample.isolated-extension-completion-provider-not-contributed'
 
+// Skip reason: Requires the integrated isolated extension host and the matching fixture contribution.
 export const skip = true
 
-const expectAddWebExtensionToThrow = async (Extension: any, uri: string, expectedMessage: string): Promise<void> => {
+const expectAddWebExtensionToThrow = async (
+  Extension: Pick<Parameters<Test>[0]['Extension'], 'addWebExtension'>,
+  uri: string,
+  expectedMessage: string,
+): Promise<void> => {
   try {
     await Extension.addWebExtension(uri)
   } catch (error) {

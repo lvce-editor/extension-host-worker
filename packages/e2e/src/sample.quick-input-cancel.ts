@@ -2,9 +2,10 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'sample.quick-input-cancel'
 
+// Skip reason: Requires the editor integration that activates the sample extension contribution.
 export const skip = true
 
-export const test: Test = async ({ expect, Extension, FileSystem, Locator, Main }) => {
+export const test: Test = async ({ expect, Extension, FileSystem, KeyBoard, Locator, Main }) => {
   await Extension.addWebExtension(new URL(`../fixtures/${name}`, import.meta.url).toString())
 
   // create a test file to trigger activation
@@ -28,8 +29,7 @@ export const test: Test = async ({ expect, Extension, FileSystem, Locator, Main 
   await expect(quickPick).toContainText('Option 3')
 
   // act - cancel the quick pick by pressing Escape
-  // @ts-ignore
-  await input.press('Escape')
+  await KeyBoard.press('Escape')
 
   // assert - verify quick pick is closed
   await expect(quickPick).toBeHidden()

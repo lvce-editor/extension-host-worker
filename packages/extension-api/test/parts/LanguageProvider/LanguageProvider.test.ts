@@ -108,7 +108,10 @@ test('registers and executes a document symbol provider', async () => {
 
 test('document symbol provider registration requires provideDocumentSymbols', () => {
   throws(
-    () => registerDocumentSymbolProvider({ id: 'typescript.document-symbols', languageId: 'typescript' } as any),
+    () =>
+      registerDocumentSymbolProvider({ id: 'typescript.document-symbols', languageId: 'typescript' } as unknown as Parameters<
+        typeof registerDocumentSymbolProvider
+      >[0]),
     /document symbol provider typescript.document-symbols is missing provideDocumentSymbols function/,
   )
 })

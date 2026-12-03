@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'sample.isolated-extension-view-virtual-dom'
 
+// Skip reason: Requires the integrated isolated extension host and the matching fixture contribution.
 export const skip = true
 
 export const test: Test = async ({ ActivityBar, expect, Extension, Locator }) => {
@@ -14,11 +15,9 @@ export const test: Test = async ({ ActivityBar, expect, Extension, Locator }) =>
 
   await ActivityBar.toggleActivityBarItem('sample.views.virtualDom')
 
-  const title = Locator('text=Virtual DOM Sample View')
-  const uid = Locator('text=Context uid:')
-  const description = Locator('text=Rendered by an isolated extension')
+  const view = Locator('.VirtualDomSample')
   await expect(item).toHaveAttribute('aria-selected', 'true')
-  await expect(title).toBeVisible()
-  await expect(uid).toBeVisible()
-  await expect(description).toBeVisible()
+  await expect(view).toContainText('Virtual DOM Sample View')
+  await expect(view).toContainText('Context uid:')
+  await expect(view).toContainText('Rendered by an isolated extension')
 }

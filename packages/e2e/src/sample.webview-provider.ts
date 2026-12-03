@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'sample.webview-provider'
 
+// Skip reason: Requires the integrated editor runtime and its extension webview provider.
 export const skip = true
 
 export const test: Test = async ({ Extension, FileSystem, Main, WebView }) => {

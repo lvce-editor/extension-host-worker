@@ -2,9 +2,10 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'sample.quick-input-invalid-initial-value'
 
+// Skip reason: Requires the editor integration that activates the sample extension contribution.
 export const skip = true
 
-export const test: Test = async ({ Extension, FileSystem, Locator, Main }) => {
+export const test: Test = async ({ expect, Extension, FileSystem, Locator, Main }) => {
   // arrange - load the extension that passes an invalid quick pick item
   await Extension.addWebExtension(new URL(`../fixtures/${name}`, import.meta.url).toString())
 
@@ -21,7 +22,5 @@ export const test: Test = async ({ Extension, FileSystem, Locator, Main }) => {
   const quickPick = Locator('.QuickPick')
 
   const input = quickPick.locator('input')
-
-  // @ts-ignore
-  await input.inputValue()
+  await expect(input).not.toHaveValue('[object Object]')
 }
