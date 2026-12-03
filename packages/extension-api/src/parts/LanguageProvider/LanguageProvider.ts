@@ -30,6 +30,64 @@ export interface DocumentSymbolProvider extends LanguageProvider {
   readonly provideDocumentSymbols: (textDocument: DocumentSymbolTextDocument) => Promise<readonly DocumentSymbol[]> | readonly DocumentSymbol[]
 }
 
+export type LanguageProviderTextDocument = DocumentSymbolTextDocument
+
+type MaybePromise<T> = Promise<T> | T
+
+/**
+A foldable region. `start` and `end` are zero-based line indices. The start line stays visible when folded.
+*/
+export interface FoldingRange {
+  readonly end: number
+  readonly kind?: 'comment' | 'imports' | 'region'
+  readonly start: number
+}
+
+export interface FoldingRangeProvider extends LanguageProvider {
+  readonly provideFoldingRanges: (textDocument: LanguageProviderTextDocument) => MaybePromise<readonly FoldingRange[]>
+}
+
+export interface DocumentHighlight {
+  readonly endOffset: number
+  readonly kind?: 'read' | 'text' | 'write'
+  readonly startOffset: number
+}
+
+export interface DocumentHighlightProvider extends LanguageProvider {
+  readonly provideDocumentHighlights: (textDocument: LanguageProviderTextDocument, offset: number) => MaybePromise<readonly DocumentHighlight[]>
+}
+
+export interface LinkedEditingRange {
+  readonly endOffset: number
+  readonly startOffset: number
+}
+
+export interface LinkedEditingRanges {
+  readonly ranges: readonly LinkedEditingRange[]
+  /**
+  Optional regular expression source describing valid content of a linked range. Edits producing other content end linked editing.
+  */
+  readonly wordPattern?: string
+}
+
+export interface LinkedEditingRangeProvider extends LanguageProvider {
+  readonly provideLinkedEditingRanges: (textDocument: LanguageProviderTextDocument, offset: number) => MaybePromise<LinkedEditingRanges | undefined>
+}
+
+export interface DocumentLink {
+  readonly endOffset: number
+  readonly startOffset: number
+  /**
+  Absolute uri or url the link opens.
+  */
+  readonly target: string
+  readonly tooltip?: string
+}
+
+export interface DocumentLinkProvider extends LanguageProvider {
+  readonly provideDocumentLinks: (textDocument: LanguageProviderTextDocument) => MaybePromise<readonly DocumentLink[]>
+}
+
 type ProviderMethod = (...args: readonly unknown[]) => unknown
 
 const providers: Record<string, LanguageProvider[]> = Object.create(null)
@@ -118,6 +176,14 @@ export const registerCommentProvider = (provider: LanguageProvider): Disposable 
 export const registerDefinitionProvider = (provider: LanguageProvider): Disposable => registerProvider('definition', provider, ['provideDefinition'])
 export const registerDocumentSymbolProvider = (provider: DocumentSymbolProvider): Disposable =>
   registerProvider('document symbol', provider, ['provideDocumentSymbols'])
+export const registerDocumentHighlightProvider = (provider: DocumentHighlightProvider): Disposable =>
+  registerProvider('document highlight', provider, ['provideDocumentHighlights'])
+export const registerDocumentLinkProvider = (provider: DocumentLinkProvider): Disposable =>
+  registerProvider('document link', provider, ['provideDocumentLinks'])
+export const registerFoldingRangeProvider = (provider: FoldingRangeProvider): Disposable =>
+  registerProvider('folding range', provider, ['provideFoldingRanges'])
+export const registerLinkedEditingRangeProvider = (provider: LinkedEditingRangeProvider): Disposable =>
+  registerProvider('linked editing range', provider, ['provideLinkedEditingRanges'])
 export const registerImplementationProvider = (provider: LanguageProvider): Disposable =>
   registerProvider('implementation', provider, ['provideImplementations'])
 export const registerFileReferenceProvider = (provider: LanguageProvider): Disposable =>
