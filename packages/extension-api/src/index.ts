@@ -147,8 +147,12 @@ export {
   registerCodeActionsProvider,
   registerCommentProvider,
   registerDefinitionProvider,
+  registerDocumentHighlightProvider,
+  registerDocumentLinkProvider,
   registerDocumentSymbolProvider,
+  registerFoldingRangeProvider,
   registerImplementationProvider,
+  registerLinkedEditingRangeProvider,
   registerFileReferenceProvider,
   registerReferenceProvider,
   registerRenameProvider,
@@ -158,10 +162,20 @@ export {
   resetLanguageProviderRegistry,
 } from './parts/LanguageProvider/LanguageProvider.ts'
 export type {
+  DocumentHighlight,
+  DocumentHighlightProvider,
+  DocumentLink,
+  DocumentLinkProvider,
   DocumentSymbol,
   DocumentSymbolProvider,
   DocumentSymbolTextDocument,
+  FoldingRange,
+  FoldingRangeProvider,
   LanguageProvider,
+  LanguageProviderTextDocument,
+  LinkedEditingRange,
+  LinkedEditingRangeProvider,
+  LinkedEditingRanges,
 } from './parts/LanguageProvider/LanguageProvider.ts'
 export {
   executeSourceControlAcceptInput,

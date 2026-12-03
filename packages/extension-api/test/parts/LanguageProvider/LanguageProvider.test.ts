@@ -7,7 +7,11 @@ import {
   executeSourceActionProvider,
   registerCodeActionsProvider,
   registerDefinitionProvider,
+  registerDocumentHighlightProvider,
+  registerDocumentLinkProvider,
   registerDocumentSymbolProvider,
+  registerFoldingRangeProvider,
+  registerLinkedEditingRangeProvider,
   registerRenameProvider,
   resetLanguageProviderRegistry,
 } from '../../../src/parts/LanguageProvider/LanguageProvider.ts'
@@ -202,4 +206,80 @@ test('registers a file reference provider independently of symbol references', a
     provider.dispose()
   }
   await rejects(executeLanguageProvider('file reference', 'provideFileReferences', textDocument), /No file reference provider found/)
+})
+
+test('registers and executes a folding range provider', async () => {
+  const textDocument = { languageId: 'html', text: '<div>\n  a\n</div>', uri: '/test.html' }
+  const ranges = [{ end: 1, start: 0 }]
+  registerFoldingRangeProvider({
+    id: 'html.folding',
+    languageId: 'html',
+    provideFoldingRanges(actualTextDocument) {
+      strictEqual(actualTextDocument, textDocument)
+      return ranges
+    },
+  })
+  strictEqual(await executeLanguageProvider('folding range', 'provideFoldingRanges', textDocument), ranges)
+})
+
+test('registers and executes a document highlight provider', async () => {
+  const textDocument = { languageId: 'html', text: '<div></div>', uri: '/test.html' }
+  const highlights = [
+    { endOffset: 4, startOffset: 1 },
+    { endOffset: 10, startOffset: 7 },
+  ]
+  registerDocumentHighlightProvider({
+    id: 'html.highlight',
+    languageId: 'html',
+    provideDocumentHighlights(actualTextDocument, offset) {
+      strictEqual(actualTextDocument, textDocument)
+      strictEqual(offset, 2)
+      return highlights
+    },
+  })
+  strictEqual(await executeLanguageProvider('document highlight', 'provideDocumentHighlights', textDocument, 2), highlights)
+})
+
+test('registers and executes a linked editing range provider', async () => {
+  const textDocument = { languageId: 'html', text: '<div></div>', uri: '/test.html' }
+  const result = {
+    ranges: [
+      { endOffset: 4, startOffset: 1 },
+      { endOffset: 10, startOffset: 7 },
+    ],
+  }
+  registerLinkedEditingRangeProvider({
+    id: 'html.linked-editing',
+    languageId: 'html',
+    provideLinkedEditingRanges(actualTextDocument, offset) {
+      strictEqual(actualTextDocument, textDocument)
+      strictEqual(offset, 1)
+      return result
+    },
+  })
+  strictEqual(await executeLanguageProvider('linked editing range', 'provideLinkedEditingRanges', textDocument, 1), result)
+})
+
+test('registers and executes a document link provider', async () => {
+  const textDocument = { languageId: 'html', text: '<a href="b.html"></a>', uri: '/a.html' }
+  const links = [{ endOffset: 15, startOffset: 9, target: '/b.html' }]
+  registerDocumentLinkProvider({
+    id: 'html.links',
+    languageId: 'html',
+    provideDocumentLinks(actualTextDocument) {
+      strictEqual(actualTextDocument, textDocument)
+      return links
+    },
+  })
+  strictEqual(await executeLanguageProvider('document link', 'provideDocumentLinks', textDocument), links)
+})
+
+test('editor language providers require their provider functions', () => {
+  throws(() => registerFoldingRangeProvider({ id: 'html.folding', languageId: 'html' } as any), /missing provideFoldingRanges function/)
+  throws(() => registerDocumentHighlightProvider({ id: 'html.highlight', languageId: 'html' } as any), /missing provideDocumentHighlights function/)
+  throws(
+    () => registerLinkedEditingRangeProvider({ id: 'html.linked-editing', languageId: 'html' } as any),
+    /missing provideLinkedEditingRanges function/,
+  )
+  throws(() => registerDocumentLinkProvider({ id: 'html.links', languageId: 'html' } as any), /missing provideDocumentLinks function/)
 })
