@@ -87,7 +87,7 @@ export const readFileAsBlob = async (uri: string): Promise<Blob> => {
     try {
       return await FileSystemWorker.invoke('FileSystem.getBlob', uri)
     } catch {
-      return FileSystemWorker.invoke('FileSystem.readFileAsBlob', uri)
+      return FileSystemWorker.readFileAsBlob(uri)
     }
   }
 }
