@@ -35,8 +35,8 @@ export type LanguageProviderTextDocument = DocumentSymbolTextDocument
 type MaybePromise<T> = Promise<T> | T
 
 /**
- * A foldable region. `start` and `end` are zero-based line indices. The start line stays visible when folded.
- */
+A foldable region. `start` and `end` are zero-based line indices. The start line stays visible when folded.
+*/
 export interface FoldingRange {
   readonly end: number
   readonly kind?: 'comment' | 'imports' | 'region'
@@ -65,8 +65,8 @@ export interface LinkedEditingRange {
 export interface LinkedEditingRanges {
   readonly ranges: readonly LinkedEditingRange[]
   /**
-   * Optional regular expression source describing valid content of a linked range. Edits producing other content end linked editing.
-   */
+  Optional regular expression source describing valid content of a linked range. Edits producing other content end linked editing.
+  */
   readonly wordPattern?: string
 }
 
@@ -78,8 +78,8 @@ export interface DocumentLink {
   readonly endOffset: number
   readonly startOffset: number
   /**
-   * Absolute uri or url the link opens.
-   */
+  Absolute uri or url the link opens.
+  */
   readonly target: string
   readonly tooltip?: string
 }

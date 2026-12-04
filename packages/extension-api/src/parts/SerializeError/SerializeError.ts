@@ -9,15 +9,16 @@ export interface SerializedError {
   readonly stack?: unknown
 }
 
-const getConstructorName = (error: Record<string, any>): string => {
-  return error.constructor?.name || 'Error'
+const getConstructorName = (error: Record<string, unknown>): string => {
+  const constructor = error.constructor as { readonly name?: string } | undefined
+  return constructor?.name || 'Error'
 }
 
 export const serializeError = (error: unknown): SerializedError | unknown => {
   if (!error || (typeof error !== 'object' && typeof error !== 'function')) {
     return error
   }
-  const value = error as Record<string, any>
+  const value = error as Record<string, unknown>
   return {
     code: value.code,
     codeFrame: value.codeFrame,

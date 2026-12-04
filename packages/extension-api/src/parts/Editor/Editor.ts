@@ -49,7 +49,9 @@ export interface ActiveEditor {
   readonly uri: string
 }
 
-/** Returns the active editor in this application, or undefined if there is none. */
+/**
+Returns the active editor in this application, or undefined if there is none.
+*/
 export const getActiveEditor = async (): Promise<ActiveEditor | undefined> => {
   const editor = (await executeCommand('GetActiveEditor.getActiveEditorInfo')) as ActiveEditor | null | undefined
   return editor ?? undefined

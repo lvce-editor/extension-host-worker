@@ -1,7 +1,7 @@
 import { ExtensionManagementWorker } from '@lvce-editor/rpc-registry'
 import { deepStrictEqual, rejects, strictEqual, throws } from 'node:assert/strict'
 import { afterEach, beforeEach, test } from 'node:test'
-import type { VirtualDomViewInstance } from '../../../src/parts/View/View.ts'
+import type { View, VirtualDomViewInstance } from '../../../src/parts/View/View.ts'
 import { executeCommand, getCommandRegistrySnapshot } from '../../../src/parts/CommandRegistry/CommandRegistry.ts'
 import * as ViewletStates from '../../../src/parts/PublicViewletStates/PublicViewletStates.ts'
 import { getStatusBarItems } from '../../../src/parts/StatusBarItemProviderRegistry/StatusBarItemProviderRegistry.ts'
@@ -122,7 +122,7 @@ test('registerView falls back from title for registry displayName', () => {
 
 test('registerView rejects missing create function', () => {
   throws(() => {
-    registerView({ id: 'sample.views.testing' } as any)
+    registerView({ id: 'sample.views.testing' } as unknown as View)
   }, /view sample\.views\.testing is missing create function/)
 })
 
@@ -168,7 +168,7 @@ test('registerView rejects invalid preferred location', () => {
       },
       id: 'sample.views.testing',
       preferredLocation: 'panel',
-    } as any)
+    } as unknown as View)
   }, /view sample\.views\.testing has invalid preferredLocation/)
 })
 
@@ -214,7 +214,7 @@ test('registerView rejects invalid view commands', () => {
       },
       id: 'sample.views.testing',
       kind: 'virtualDom',
-    } as any)
+    } as unknown as View)
   }, /view sample\.views\.testing command sample\.increment must be a function/)
 })
 
@@ -311,7 +311,7 @@ test('registerView rejects invalid event listeners', () => {
       ],
       id: 'sample.views.testing',
       kind: 'virtualDom',
-    } as any)
+    } as unknown as View)
   }, /view sample\.views\.testing event listener 0 has invalid preventDefault/)
 })
 
@@ -328,7 +328,7 @@ test('registerView rejects invalid tracked pointer events', () => {
       ],
       id: 'sample.views.testing',
       kind: 'virtualDom',
-    } as any)
+    } as unknown as View)
   }, /view sample\.views\.testing event listener 0 has invalid trackPointerEvents/)
 })
 
@@ -344,7 +344,7 @@ test('createViewInstance renders initial virtual dom', async () => {
               text: `uid:${context?.uid}`,
               type: 4,
             },
-          ] as any
+          ] as unknown
         },
       }
     },
@@ -524,7 +524,7 @@ test('createViewInstance rejects invalid virtual dom', async () => {
               childCount: 0,
               type: -1,
             },
-          ] as any
+          ] as unknown
         },
       }
     },
@@ -710,14 +710,14 @@ test('view command is a no-op when no instance exists', async () => {
     kind: 'virtualDom',
   })
 
-  await executeCommand('sample.run')
+  strictEqual(await executeCommand('sample.run'), undefined)
 })
 
 test('view command rejects an invalid state result', async () => {
   registerView({
     commands: {
       'sample.run'() {
-        return undefined as any
+        return undefined
       },
     },
     create() {
@@ -740,8 +740,10 @@ test('dispatchViewEvent returns patches after handling event', async () => {
   registerView({
     create() {
       return {
-        handleEvent(event: any) {
-          value = `${event.value}`
+        handleEvent(event: unknown) {
+          const { value: eventValue } = event as { readonly value: string }
+          strictEqual(typeof eventValue, 'string')
+          value = eventValue
         },
         render() {
           return [
@@ -750,7 +752,7 @@ test('dispatchViewEvent returns patches after handling event', async () => {
               text: value,
               type: 4,
             },
-          ] as any
+          ] as unknown
         },
       }
     },
@@ -782,7 +784,7 @@ test('dispatchViewEvent invokes a direct event handler', async () => {
               text: value,
               type: 4,
             },
-          ] as any
+          ] as unknown
         },
       }
     },
@@ -836,7 +838,7 @@ test('renderViewInstance returns patches after state changes', async () => {
               text: value,
               type: 4,
             },
-          ] as any
+          ] as unknown
         },
       }
     },
@@ -862,7 +864,7 @@ test('renderViewInstance rejects invalid virtual dom before diffing', async () =
               childCount,
               type: 4,
             },
-          ] as any
+          ] as unknown
         },
       }
     },
@@ -918,7 +920,7 @@ test('getCss rejects non-string results', async () => {
     create() {
       return {
         getCss() {
-          return 42 as any
+          return 42
         },
         render() {
           return []
@@ -1114,7 +1116,7 @@ test('setViewInstanceActive rejects invalid state', async () => {
   })
   await createViewInstance('sample.views.testing', 1)
 
-  await rejects(setViewInstanceActive(1, 'yes' as any), /view instance active state must be a boolean/)
+  await rejects(setViewInstanceActive(1, 'yes' as unknown as boolean), /view instance active state must be a boolean/)
 })
 
 test('renderStatusBarItems propagates extension errors', async () => {
@@ -1145,7 +1147,7 @@ test('renderStatusBarItems rejects non-array results', async () => {
           return []
         },
         renderStatusBarItems() {
-          return {} as any
+          return {}
         },
       }
     },
@@ -1165,7 +1167,7 @@ test('renderStatusBarItems rejects non-object items', async () => {
           return []
         },
         renderStatusBarItems() {
-          return ['invalid'] as any
+          return ['invalid'] as unknown
         },
       }
     },
@@ -1186,7 +1188,7 @@ for (const property of ['ariaLabel', 'icon', 'name', 'onClick', 'text', 'title']
             return []
           },
           renderStatusBarItems() {
-            return [{ [property]: 42 }] as any
+            return [{ [property]: 42 }] as unknown
           },
         }
       },
@@ -1207,7 +1209,7 @@ test('renderStatusBarItems rejects invalid spinning', async () => {
           return []
         },
         renderStatusBarItems() {
-          return [{ spinning: 'yes' }] as any
+          return [{ spinning: 'yes' }] as unknown
         },
       }
     },
@@ -1330,7 +1332,7 @@ test('renderTitle rejects non-string results', async () => {
           return []
         },
         renderTitle() {
-          return 42 as any
+          return 42
         },
       }
     },
@@ -1442,7 +1444,7 @@ test('renderFocus rejects non-string results', async () => {
           return []
         },
         renderFocus() {
-          return 42 as any
+          return 42
         },
       }
     },
@@ -1604,7 +1606,7 @@ test('renderScrollPosition rejects invalid results', async () => {
           return []
         },
         renderScrollPosition() {
-          return ['.Messages'] as any
+          return ['.Messages'] as unknown
         },
       }
     },
@@ -1703,7 +1705,7 @@ test('getViewMenuEntries rejects invalid menu entries', async () => {
               command: 'sample.open',
               id: 'open',
             },
-          ] as any
+          ] as unknown
         },
         render() {
           return []
@@ -1783,7 +1785,7 @@ test('getViewActions rejects invalid action result', async () => {
               command: 'sample.refresh',
               title: 'Refresh',
             },
-          ] as any
+          ] as unknown
         },
       }
     },
@@ -1855,7 +1857,7 @@ test('getViewActionsDom rejects invalid dom result', async () => {
           return []
         },
         renderActionsDom() {
-          return undefined as any
+          return undefined
         },
       }
     },

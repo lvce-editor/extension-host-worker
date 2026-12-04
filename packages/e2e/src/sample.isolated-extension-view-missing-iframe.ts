@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'sample.isolated-extension-view-missing-iframe'
 
+// Skip reason: Requires the integrated isolated extension host and the matching fixture contribution.
 export const skip = true
 
 export const test: Test = async ({ ActivityBar, expect, Extension, Locator }) => {
@@ -12,6 +13,6 @@ export const test: Test = async ({ ActivityBar, expect, Extension, Locator }) =>
   await expect(item).toBeVisible()
   await ActivityBar.toggleActivityBarItem('sample.views.missingIframe')
 
-  const errorMessage = Locator('text=view sample.views.missingIframe is missing iframe contribution')
-  await expect(errorMessage).toBeVisible()
+  const errorMessage = Locator('.ViewletErrorMessage')
+  await expect(errorMessage).toContainText('view sample.views.missingIframe is missing iframe contribution')
 }

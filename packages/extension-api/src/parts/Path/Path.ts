@@ -24,15 +24,17 @@ const join = (uri: string, ...segments: readonly string[]): string => {
   return `${scheme}${authority}${path}${suffix}`
 }
 
-/** URI-aware path utilities for extension file URIs. */
+/**
+URI-aware path utilities for extension file URIs.
+*/
 export const path = {
   /**
-   * Join slash-separated path segments to an absolute URI.
-   *
-   * The URI scheme and authority are preserved. Repeated separators and `.`
-   * segments are removed, `..` removes a preceding path segment without
-   * escaping the URI root, and a leading slash in a segment remains relative
-   * to the URI path. URI-encoded text is preserved as written.
-   */
+  Join slash-separated path segments to an absolute URI.
+
+  The URI scheme and authority are preserved. Repeated separators and `.`
+  segments are removed, `..` removes a preceding path segment without
+  escaping the URI root, and a leading slash in a segment remains relative
+  to the URI path. URI-encoded text is preserved as written.
+  */
   join,
 }

@@ -2,9 +2,10 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'sample.isolated-extension-completion-provider-invalid-result'
 
+// Skip reason: Requires the integrated isolated extension host and the matching fixture contribution.
 export const skip = true
 
-const expectCommandToThrow = async (Command: any, expectedMessage: string): Promise<void> => {
+const expectCommandToThrow = async (Command: Pick<Parameters<Test>[0]['Command'], 'execute'>, expectedMessage: string): Promise<void> => {
   try {
     await Command.execute(
       'Extensions.executeCompletionProvider',

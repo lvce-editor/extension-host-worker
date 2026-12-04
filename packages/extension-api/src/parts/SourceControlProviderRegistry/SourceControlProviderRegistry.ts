@@ -24,10 +24,6 @@ const optionalMethods = [
   'isActive',
 ]
 
-type MutableRegisteredSourceControlProvider = {
-  -readonly [K in keyof RegisteredSourceControlProvider]: RegisteredSourceControlProvider[K]
-}
-
 const assertOptionalProviderMethod = (provider: Record<string, unknown>, providerId: string, methodName: string): void => {
   if (provider[methodName] !== undefined && typeof provider[methodName] !== 'function') {
     throw new ExtensionApiError(`source control provider ${providerId} has invalid ${methodName} function`)
@@ -63,6 +59,9 @@ const getProvider = (id: string): RegisteredSourceControlProvider => {
 }
 
 const mapSourceControlProvider = (provider: SourceControlProvider): RegisteredSourceControlProvider => {
+  type MutableRegisteredSourceControlProvider = {
+    -readonly [K in keyof RegisteredSourceControlProvider]: RegisteredSourceControlProvider[K]
+  }
   const registeredProvider: MutableRegisteredSourceControlProvider = {
     getChangedFiles: () => provider.getChangedFiles(),
     id: provider.id,

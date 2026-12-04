@@ -5,7 +5,9 @@ export type ViewKind = 'virtualDom'
 
 export type ViewPreferredLocation = 'preview' | 'sideBar'
 
-/** Layout requested by a sidebar view as part of its visual update. */
+/**
+Layout requested by a sidebar view as part of its visual update.
+*/
 export type ViewWorkbenchLayout = 'ide' | 'ai-native'
 
 export interface ViewContext {
@@ -64,7 +66,9 @@ export interface VirtualDomViewInstance {
   readonly getCss?: () => string | Promise<string>
   readonly getMenuEntries?: (menuId: string) => readonly MenuEntry[] | Promise<readonly MenuEntry[]>
   readonly handleEvent?: (event: ViewEvent) => unknown
-  /** Whether this document has edits that have not been saved. */
+  /**
+  Whether this document has edits that have not been saved.
+  */
   readonly isDirty?: () => boolean
   readonly render: () => readonly VirtualDomNode[] | Promise<readonly VirtualDomNode[]>
   readonly renderActions?: () => readonly ViewAction[] | Promise<readonly ViewAction[]>
@@ -74,14 +78,18 @@ export interface VirtualDomViewInstance {
   readonly renderSelections?: () => readonly ViewSelection[] | Promise<readonly ViewSelection[]>
   readonly renderStatusBarItems?: () => readonly StatusBarItem[] | Promise<readonly StatusBarItem[]>
   readonly renderTitle?: () => string | Promise<string>
-  /** Commit the owning sidebar layout together with this render. Undefined leaves it unchanged. */
+  /**
+  Commit the owning sidebar layout together with this render. Undefined leaves it unchanged.
+  */
   readonly renderWorkbenchLayout?: () => ViewWorkbenchLayout | undefined | Promise<ViewWorkbenchLayout | undefined>
-  /** Persist committed edits. Reject on failure and retain dirty state until persistence succeeds. */
+  /**
+  Persist committed edits. Reject on failure and retain dirty state until persistence succeeds.
+  */
   readonly save?: () => void | Promise<void>
   readonly saveState?: () => unknown
 }
 
-export type ViewCommand<State = VirtualDomViewInstance, Args extends readonly any[] = readonly any[]> = (
+export type ViewCommand<State = VirtualDomViewInstance, Args extends readonly unknown[] = never[]> = (
   state: State,
   ...args: Args
 ) => State | Promise<State>

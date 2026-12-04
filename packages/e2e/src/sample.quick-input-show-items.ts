@@ -1,7 +1,8 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'sample.quick-input'
+export const name = 'sample.quick-input-show-items'
 
+// Skip reason: Requires the editor integration that activates the sample extension contribution.
 export const skip = true
 
 export const test: Test = async ({ expect, Extension, Locator, Main, QuickPick }) => {
@@ -12,14 +13,16 @@ export const test: Test = async ({ expect, Extension, Locator, Main, QuickPick }
   await QuickPick.setValue('>quickPickSample')
 
   // act
-  // @ts-ignore older published test-worker types don't include waitUntil yet
   await QuickPick.selectItem('Quick Pick Sample', { waitUntil: 'quickPick' })
 
   // assert
   const quickPick = Locator('.QuickPick')
   await expect(quickPick).toBeVisible()
-  await expect(quickPick.locator('text=Option 1')).toHaveText('Option 1')
-  await expect(quickPick.locator('text=Option 2')).toHaveText('Option 2')
-  await expect(quickPick.locator('text=Option 3')).toHaveText('Option 3')
+  const targetLocator = Locator('.QuickPick .QuickPickItemLabel').nth(0)
+  await expect(targetLocator).toHaveText('Option 1')
+  const targetLocator2 = Locator('.QuickPick .QuickPickItemLabel').nth(1)
+  await expect(targetLocator2).toHaveText('Option 2')
+  const targetLocator3 = Locator('.QuickPick .QuickPickItemLabel').nth(2)
+  await expect(targetLocator3).toHaveText('Option 3')
   await expect(quickPick).toContainText('First option')
 }

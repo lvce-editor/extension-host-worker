@@ -1,6 +1,6 @@
 import { register as registerCommands } from '@lvce-editor/command'
 
-export type ExtensionApiCommand = (...args: readonly any[]) => any
+export type ExtensionApiCommand = (...args: never[]) => unknown
 export type ExtensionApiCommandMap = Readonly<Record<string, ExtensionApiCommand>>
 
 const commandMap: Record<string, ExtensionApiCommand> = Object.create(null)

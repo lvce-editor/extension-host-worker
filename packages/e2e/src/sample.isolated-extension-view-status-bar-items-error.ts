@@ -10,6 +10,6 @@ export const test: Test = async ({ ActivityBar, expect, Extension, Locator }) =>
   await Extension.addWebExtension(uri)
   await ActivityBar.toggleActivityBarItem('sample.views.statusBarItemsError')
 
-  const errorMessage = Locator('text=status bar render failed')
-  await expect(errorMessage).toBeVisible()
+  const errorMessage = Locator('.ViewletErrorMessage')
+  await expect(errorMessage).toContainText('status bar render failed')
 }

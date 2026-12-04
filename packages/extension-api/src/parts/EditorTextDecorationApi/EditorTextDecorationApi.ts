@@ -12,9 +12,13 @@ export interface EditorTextDecorationRange {
 }
 
 export interface EditorTextDecoration extends EditorTextDecorationRange {
-  /** A six-digit hexadecimal color, including #. */
+  /**
+  A six-digit hexadecimal color, including #.
+  */
   readonly color: string
-  /** Underline thickness in pixels, from 1 to 4. Defaults to 2. */
+  /**
+  Underline thickness in pixels, from 1 to 4. Defaults to 2.
+  */
   readonly thickness?: number
 }
 

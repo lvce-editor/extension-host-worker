@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'sample.quick-pick'
 
+// Skip reason: Requires the editor integration that activates the sample extension contribution.
 export const skip = 1
 
 export const test: Test = async ({ expect, Extension, Locator, QuickPick }) => {

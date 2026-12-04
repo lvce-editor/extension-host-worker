@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'sample.quick-input-invalid-render'
 
+// Skip reason: Requires the editor integration that activates the sample extension contribution.
 export const skip = true
 
 export const test: Test = async ({ expect, Extension, FileSystem, Locator, Main }) => {

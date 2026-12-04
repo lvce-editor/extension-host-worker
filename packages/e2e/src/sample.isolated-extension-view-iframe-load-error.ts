@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'sample.isolated-extension-view-iframe-load-error'
 
+// Skip reason: Requires the integrated isolated extension host and the matching fixture contribution.
 export const skip = true
 
 export const test: Test = async ({ ActivityBar, expect, Extension, Locator }) => {
@@ -13,7 +14,7 @@ export const test: Test = async ({ ActivityBar, expect, Extension, Locator }) =>
   await ActivityBar.toggleActivityBarItem('sample.views.loadError')
 
   const iframe = Locator('iframe.ExtensionViewIframe[title="Load Error"]')
-  const errorMessage = Locator('text=Failed to load extension view iframe')
+  const errorMessage = Locator('.ViewletErrorMessage')
   await expect(iframe).toBeVisible()
-  await expect(errorMessage).toBeVisible()
+  await expect(errorMessage).toContainText('Failed to load extension view iframe')
 }

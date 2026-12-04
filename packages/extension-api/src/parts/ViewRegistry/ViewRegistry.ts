@@ -22,7 +22,7 @@ import { ExtensionApiError } from '../ExtensionApiError/ExtensionApiError.ts'
 import * as ViewletStates from '../ViewletStates/ViewletStates.ts'
 import * as ViewStatusBarItems from '../ViewStatusBarItems/ViewStatusBarItems.ts'
 
-const views: Record<string, View<any, any>> = Object.create(null)
+const views: Record<string, View> = Object.create(null)
 const instances: Record<number, VirtualDomViewInstance> = Object.create(null)
 const instanceUidsByView: Record<string, Set<number>> = Object.create(null)
 const renderedDoms: Record<number, readonly VirtualDomNode[]> = Object.create(null)
@@ -30,7 +30,7 @@ const contexts: Record<number, Readonly<Record<string, boolean>>> = Object.creat
 const contextViewIds: Record<number, string> = Object.create(null)
 const viewCommandDisposables: Record<string, readonly Disposable[]> = Object.create(null)
 
-const isStatefulView = (view: View<any, any>): view is StatefulView<any> => typeof view.createInitialState === 'function'
+const isStatefulView = (view: View): view is StatefulView => typeof view.createInitialState === 'function'
 
 interface ContextChange {
   readonly changed: boolean
@@ -80,7 +80,7 @@ const assertEventListener: (viewId: string, listener: unknown, index: number) =>
   }
 }
 
-const assertEventListeners = (view: View<any, any>): void => {
+const assertEventListeners = (view: View): void => {
   if (view.eventListeners === undefined) {
     return
   }
@@ -92,7 +92,7 @@ const assertEventListeners = (view: View<any, any>): void => {
   }
 }
 
-const assertCommands = (view: View<any, any>): void => {
+const assertCommands = (view: View): void => {
   if (view.commands === undefined) {
     return
   }
@@ -110,14 +110,14 @@ const assertCommands = (view: View<any, any>): void => {
   }
 }
 
-const assertView = (view: View<any, any>): void => {
+const assertView = (view: View): void => {
   if (!view) {
     throw new ExtensionApiError('view is not defined')
   }
   if (typeof view.id !== 'string' || view.id.length === 0) {
     throw new ExtensionApiError('view is missing id')
   }
-  const candidate = view as any
+  const candidate = view as View & { readonly render?: unknown }
   if (typeof candidate.create !== 'function' && typeof candidate.createInitialState !== 'function') {
     throw new ExtensionApiError(`view ${view.id} is missing create function`)
   }
@@ -141,7 +141,7 @@ const assertView = (view: View<any, any>): void => {
   assertEventListeners(view)
 }
 
-const toRegisteredView = (view: View<any, any>): RegisteredView => {
+const toRegisteredView = (view: View): RegisteredView => {
   const displayName = view.displayName || view.name || view.title
   const registeredView: RegisteredView = {
     displayName,
@@ -174,7 +174,7 @@ const getActiveViewInstance = (viewId: string): [number, VirtualDomViewInstance]
   return [uid, instances[uid]]
 }
 
-const executeViewCommand = async (view: View<any, any>, commandId: string, args: readonly unknown[]): Promise<void> => {
+const executeViewCommand = async (view: View, commandId: string, args: readonly unknown[]): Promise<void> => {
   const activeInstance = getActiveViewInstance(view.id)
   if (!activeInstance) {
     return
@@ -182,18 +182,18 @@ const executeViewCommand = async (view: View<any, any>, commandId: string, args:
   const [uid, instance] = activeInstance
   const command = view.commands![commandId]
   if (isStatefulView(view)) {
-    const newState = await command(ViewletStates.get(uid), ...args)
+    const newState = await command(ViewletStates.get(uid), ...(args as never[]))
     assertViewState(view.id, newState)
     ViewletStates.replace(uid, newState)
   } else {
-    const newInstance = await command(instance, ...args)
+    const newInstance = await command(instance, ...(args as never[]))
     assertVirtualDomViewInstance(view.id, newInstance)
     instances[uid] = newInstance
   }
   await ExtensionManagementWorker.invoke('Extensions.requestViewRerender', uid)
 }
 
-const registerViewCommands = (view: View<any, any>): readonly Disposable[] => {
+const registerViewCommands = (view: View): readonly Disposable[] => {
   const disposables: Disposable[] = []
   try {
     for (const id of Object.keys(view.commands || {})) {
@@ -216,9 +216,10 @@ const registerViewCommands = (view: View<any, any>): readonly Disposable[] => {
 }
 
 export const registerView = <State, ComponentState = unknown>(view: View<State, ComponentState>): Disposable => {
-  assertView(view)
-  const commandDisposables = registerViewCommands(view)
-  views[view.id] = view
+  const registeredView = view as unknown as View
+  assertView(registeredView)
+  const commandDisposables = registerViewCommands(registeredView)
+  views[view.id] = registeredView
   viewCommandDisposables[view.id] = commandDisposables
   ExtensionApiCommandRegistry.registerCommandMap(commandMap)
   return {
@@ -255,13 +256,13 @@ const assertViewState = (viewId: string, state: unknown): void => {
   }
 }
 
-const addWorkbenchLayoutRenderer = (view: StatefulView<any>, uid: number, instance: any): void => {
+const addWorkbenchLayoutRenderer = (view: StatefulView, uid: number, instance: Record<string, unknown>): void => {
   if (view.renderWorkbenchLayout) {
     instance.renderWorkbenchLayout = () => view.renderWorkbenchLayout!(ViewletStates.get(uid))
   }
 }
 
-const createStatefulViewInstance = (view: StatefulView<any>, uid: number): VirtualDomViewInstance => {
+const createStatefulViewInstance = (view: StatefulView, uid: number): VirtualDomViewInstance => {
   const instance: Record<string, unknown> = {
     render() {
       return view.render(ViewletStates.get(uid))

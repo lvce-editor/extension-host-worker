@@ -4,8 +4,12 @@ export const name = 'sample.isolated-extension-confirm-prompt'
 
 export const test: Test = async ({ Command, Dialog, Extension }) => {
   const prompts: Array<{ message: string; options: Record<string, string> }> = []
-  // @ts-ignore older published test-worker types omit the runtime mock callback arguments
-  await Dialog.mockConfirm((message: string, options: Record<string, string>) => {
+  // The runtime forwards the prompt arguments to the registered callback.
+  await Dialog.mockConfirm((...args: [message: string, options: Record<string, string>] | []) => {
+    const [message, options] = args
+    if (message === undefined || options === undefined) {
+      throw new Error('Expected confirm prompt arguments')
+    }
     prompts.push({ message, options })
     return false
   })

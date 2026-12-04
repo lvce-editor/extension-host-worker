@@ -112,7 +112,10 @@ test('registers and executes a document symbol provider', async () => {
 
 test('document symbol provider registration requires provideDocumentSymbols', () => {
   throws(
-    () => registerDocumentSymbolProvider({ id: 'typescript.document-symbols', languageId: 'typescript' } as any),
+    () =>
+      registerDocumentSymbolProvider({ id: 'typescript.document-symbols', languageId: 'typescript' } as unknown as Parameters<
+        typeof registerDocumentSymbolProvider
+      >[0]),
     /document symbol provider typescript.document-symbols is missing provideDocumentSymbols function/,
   )
 })
@@ -275,11 +278,26 @@ test('registers and executes a document link provider', async () => {
 })
 
 test('editor language providers require their provider functions', () => {
-  throws(() => registerFoldingRangeProvider({ id: 'html.folding', languageId: 'html' } as any), /missing provideFoldingRanges function/)
-  throws(() => registerDocumentHighlightProvider({ id: 'html.highlight', languageId: 'html' } as any), /missing provideDocumentHighlights function/)
   throws(
-    () => registerLinkedEditingRangeProvider({ id: 'html.linked-editing', languageId: 'html' } as any),
+    () => registerFoldingRangeProvider({ id: 'html.folding', languageId: 'html' } as unknown as Parameters<typeof registerFoldingRangeProvider>[0]),
+    /missing provideFoldingRanges function/,
+  )
+  throws(
+    () =>
+      registerDocumentHighlightProvider({ id: 'html.highlight', languageId: 'html' } as unknown as Parameters<
+        typeof registerDocumentHighlightProvider
+      >[0]),
+    /missing provideDocumentHighlights function/,
+  )
+  throws(
+    () =>
+      registerLinkedEditingRangeProvider({ id: 'html.linked-editing', languageId: 'html' } as unknown as Parameters<
+        typeof registerLinkedEditingRangeProvider
+      >[0]),
     /missing provideLinkedEditingRanges function/,
   )
-  throws(() => registerDocumentLinkProvider({ id: 'html.links', languageId: 'html' } as any), /missing provideDocumentLinks function/)
+  throws(
+    () => registerDocumentLinkProvider({ id: 'html.links', languageId: 'html' } as unknown as Parameters<typeof registerDocumentLinkProvider>[0]),
+    /missing provideDocumentLinks function/,
+  )
 })
