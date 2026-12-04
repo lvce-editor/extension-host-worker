@@ -26,7 +26,7 @@ const getConfigurationEntries = (extension: ExtensionManifest): readonly (readon
 
 export const getConfigurationDefinitions = async (): Promise<Readonly<Record<string, ConfigurationDefinition>>> => {
   const platform = (await executeCommand('Layout.getPlatform')) as number
-  const extensions = (await ExtensionManagementWorker.invoke('Extensions.getAllExtensions', '', platform)) as readonly ExtensionManifest[]
+  const extensions = (await ExtensionManagementWorker.getAllExtensions('', platform)) as readonly ExtensionManifest[]
   return Object.fromEntries(extensions.flatMap(getConfigurationEntries))
 }
 
