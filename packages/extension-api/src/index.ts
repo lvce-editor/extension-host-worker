@@ -254,6 +254,7 @@ export type {
 export { DiagnosticTag } from './parts/Diagnostic/Diagnostic.ts'
 export type {
   Diagnostic,
+  DiagnosticAction,
   DiagnosticProvider,
   DiagnosticProviderRegistrySnapshot,
   RegisteredDiagnosticProvider,

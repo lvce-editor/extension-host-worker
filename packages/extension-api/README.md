@@ -159,6 +159,30 @@ Arguments are passed separately to the process; do not build a shell command str
 The host binds permission checks to the calling extension. Missing or malformed
 permissions, disabled extensions and disposed runtimes are rejected.
 
+### Diagnostic actions
+
+Diagnostics returned by `registerDiagnosticProvider` can include `actions`. The problems view renders each one as a button. Clicking it executes the command with `args`; failures are shown in an error dialog. Register the command with `registerCommand` and list it in the manifest's `commands`. Actions with a missing or empty `label` or `command`, or with non-array `args`, are ignored.
+
+```ts
+registerDiagnosticProvider({
+  id: 'example.diagnostics',
+  languageId: 'example',
+  provideDiagnostics(textDocument) {
+    return [
+      {
+        actions: [{ args: ['/workspace'], command: 'example.installDependencies', label: 'Install Dependencies' }],
+        columnIndex: 0,
+        endColumnIndex: 0,
+        endRowIndex: 0,
+        message: 'Dependencies are not installed',
+        rowIndex: 0,
+        type: 'error',
+      },
+    ]
+  },
+})
+```
+
 ### Explorer context menus
 
 Activate on `onExplorerContextMenu` and call `registerExplorerContextMenuProvider`.
