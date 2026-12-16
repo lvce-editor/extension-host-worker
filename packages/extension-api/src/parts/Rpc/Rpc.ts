@@ -54,12 +54,33 @@ const sendMessagePortToWebWorker = async (
   name: string,
   traceId: string | undefined,
   url: string,
-): Promise<void> => {
-  await ExtensionManagementWorker.invokeAndTransfer(
+): Promise<unknown> => {
+  // Resolves to the launched worker's id when the host can dispose it.
+  return ExtensionManagementWorker.invokeAndTransfer(
     'Extensions.createWebViewWorkerRpc2',
     { contentSecurityPolicy, name, ...(traceId && { traceId }), url },
     port,
   )
+}
+
+const withWorkerDisposal = (rpc: Rpc, workerId: unknown): Rpc => {
+  if (typeof workerId !== 'string') {
+    return rpc
+  }
+  const disposeRpc = rpc.dispose
+  let disposePromise: Promise<void> | undefined
+  const dispose = (): Promise<void> => {
+    disposePromise ||= (async (): Promise<void> => {
+      try {
+        await disposeRpc()
+      } finally {
+        // Terminates the worker, so that it doesn't stay alive until the extension is disposed.
+        await ExtensionManagementWorker.invoke('Extensions.disposeWebViewWorkerRpc', workerId)
+      }
+    })()
+    return disposePromise
+  }
+  return { ...rpc, dispose }
 }
 
 const createMessagePortRpc = async (commandMap: Record<string, unknown>, send: (port: MessagePort) => Promise<void>): Promise<Rpc> => {
@@ -77,7 +98,11 @@ const createMessagePortRpc = async (commandMap: Record<string, unknown>, send: (
 export const createRpc = async (options: CreateRpcOptions): Promise<Rpc> => {
   const { commandMap = {} } = options
   const { contentSecurityPolicy, name, traceId, url } = await resolveRpcOptions(options)
-  return createMessagePortRpc(commandMap, (port) => sendMessagePortToWebWorker(port, contentSecurityPolicy, name, traceId, url))
+  let workerId: unknown
+  const rpc = await createMessagePortRpc(commandMap, async (port) => {
+    workerId = await sendMessagePortToWebWorker(port, contentSecurityPolicy, name, traceId, url)
+  })
+  return withWorkerDisposal(rpc, workerId)
 }
 
 interface WebSocketConnectionInfo {
