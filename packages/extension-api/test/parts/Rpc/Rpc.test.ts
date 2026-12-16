@@ -172,3 +172,41 @@ test('createRpc resolves worker options from a declared rpc id', async () => {
 test('createRpc requires an id or url', async () => {
   await rejects(createRpc({} as never), new TypeError('createRpc requires an id or url'))
 })
+
+test('createRpc dispose terminates the launched worker', async () => {
+  const invocations: unknown[][] = []
+  mockRpc = ExtensionManagementWorker.registerMockRpc({
+    async 'Extensions.createWebViewWorkerRpc2'(_rpcInfo: unknown, port: MessagePort): Promise<string> {
+      await PlainMessagePortRpc.create({ commandMap: {}, messagePort: port })
+      return 'child-1'
+    },
+    async 'Extensions.disposeWebViewWorkerRpc'(id: string): Promise<void> {
+      invocations.push(['Extensions.disposeWebViewWorkerRpc', id])
+    },
+  })
+
+  const rpc = await createRpc({ commandMap: {}, name: 'Git Worker', url: '/extensions/git/gitWorkerMain.js' })
+  const { dispose } = rpc
+
+  await dispose()
+  await rpc.dispose()
+
+  deepStrictEqual(invocations, [['Extensions.disposeWebViewWorkerRpc', 'child-1']])
+})
+
+test('createRpc dispose keeps the previous behavior when the host returns no worker id', async () => {
+  const invocations: unknown[][] = []
+  mockRpc = ExtensionManagementWorker.registerMockRpc({
+    async 'Extensions.createWebViewWorkerRpc2'(_rpcInfo: unknown, port: MessagePort): Promise<void> {
+      await PlainMessagePortRpc.create({ commandMap: {}, messagePort: port })
+    },
+    async 'Extensions.disposeWebViewWorkerRpc'(id: string): Promise<void> {
+      invocations.push(['Extensions.disposeWebViewWorkerRpc', id])
+    },
+  })
+
+  const rpc = await createRpc({ commandMap: {}, name: 'Git Worker', url: '/extensions/git/gitWorkerMain.js' })
+  await rpc.dispose()
+
+  deepStrictEqual(invocations, [])
+})
