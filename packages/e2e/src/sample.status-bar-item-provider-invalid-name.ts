@@ -5,9 +5,9 @@ export const name = 'sample.status-bar-item-provider-invalid-name'
 // Skip reason: Requires the integrated status bar and extension provider fixture.
 export const skip = 1
 
-export const test: Test = async ({ Command, expect, Extension, FileSystem, Locator }) => {
+export const test: Test = async ({ expect, Extension, FileSystem, Locator, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
-  await Command.execute('Workspace.setUri', tmpDir)
+  await Workspace.setUri(tmpDir)
   const uri = import.meta.resolve(`../fixtures/${name}`)
   await Extension.addWebExtension(uri)
 

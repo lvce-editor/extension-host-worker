@@ -17,7 +17,7 @@ export interface StartWebRpcAudioStreamOptions {
 }
 
 export const startWebRtcAudioStream = async (options: StartWebRpcAudioStreamOptions): Promise<string> => {
-  return await ExtensionManagementWorker.invokeAndTransfer('WebRtc.startWebRtcAudioStream', options)
+  return ExtensionManagementWorker.invokeAndTransfer('WebRtc.startWebRtcAudioStream', options)
 }
 
 export interface SetRemoteDescriptionOptions {
@@ -32,7 +32,7 @@ export const setRemoteDescription = async (options: SetRemoteDescriptionOptions)
 
 export const stopWebRtcAudioStream = async (uid: number): Promise<string> => {
   // TODO close port2 maybe?
-  return await ExtensionManagementWorker.invoke('WebRtc.stopWebRtcAudioStream', uid)
+  return ExtensionManagementWorker.invoke('WebRtc.stopWebRtcAudioStream', uid)
 }
 
 export interface ReadMicLevelOptions {
@@ -45,5 +45,5 @@ export interface MicLevelsResult {
 }
 
 export const readMicLevels = async (options: ReadMicLevelOptions): Promise<MicLevelsResult> => {
-  return await ExtensionManagementWorker.invoke('WebRtc.readMicLevels', options)
+  return ExtensionManagementWorker.invoke('WebRtc.readMicLevels', options)
 }
