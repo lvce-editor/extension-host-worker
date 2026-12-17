@@ -62,7 +62,18 @@ export const test: Test = async ({ Command, Extension }) => {
     throw new Error(`Expected isolated file decorations, got ${JSON.stringify(decorations)}`)
   }
 
-  await Command.execute('ExtensionHost.executeCommand', 'isolatedSourceControl.acceptInput', 'commit message')
-  await Command.execute('ExtensionHost.executeCommand', 'isolatedSourceControl.add', '/workspace/isolated-added.txt')
-  await Command.execute('ExtensionHost.executeCommand', 'isolatedSourceControl.discard', '/workspace/isolated-added.txt')
+  const acceptInputResult = await Command.execute('ExtensionHost.executeCommand', 'isolatedSourceControl.acceptInput', 'commit message')
+  if (acceptInputResult !== 'accepted:commit message') {
+    throw new Error(`Expected isolated accept input result, got ${JSON.stringify(acceptInputResult)}`)
+  }
+
+  const addResult = await Command.execute('ExtensionHost.executeCommand', 'isolatedSourceControl.add', '/workspace/isolated-added.txt')
+  if (addResult !== 'added:/workspace/isolated-added.txt') {
+    throw new Error(`Expected isolated add result, got ${JSON.stringify(addResult)}`)
+  }
+
+  const discardResult = await Command.execute('ExtensionHost.executeCommand', 'isolatedSourceControl.discard', '/workspace/isolated-added.txt')
+  if (discardResult !== 'discarded:/workspace/isolated-added.txt') {
+    throw new Error(`Expected isolated discard result, got ${JSON.stringify(discardResult)}`)
+  }
 }
