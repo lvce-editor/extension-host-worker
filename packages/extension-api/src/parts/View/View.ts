@@ -1,7 +1,13 @@
 import type { VirtualDomNode } from '@lvce-editor/virtual-dom-worker'
 import type { StatusBarItem } from '../StatusBarItem/StatusBarItem.ts'
+import type { ViewError } from '../ViewError/ViewError.ts'
 
 export type ViewKind = 'virtualDom'
+
+/**
+Virtual dom, or a standard error that the editor renders with its built-in error ui.
+*/
+export type ViewRenderOutput = readonly VirtualDomNode[] | ViewError
 
 export type ViewPreferredLocation = 'preview' | 'sideBar'
 
@@ -70,7 +76,7 @@ export interface VirtualDomViewInstance {
   Whether this document has edits that have not been saved.
   */
   readonly isDirty?: () => boolean
-  readonly render: () => readonly VirtualDomNode[] | Promise<readonly VirtualDomNode[]>
+  readonly render: () => ViewRenderOutput | Promise<ViewRenderOutput>
   readonly renderActions?: () => readonly ViewAction[] | Promise<readonly ViewAction[]>
   readonly renderActionsDom?: () => readonly VirtualDomNode[]
   readonly renderFocus?: (oldContext: Readonly<Record<string, boolean>>, newContext: Readonly<Record<string, boolean>>) => string | Promise<string>
@@ -122,7 +128,7 @@ export interface StatefulView<State = unknown> extends ViewBase<State> {
   readonly getMenuEntries?: (state: State, menuId: string) => readonly MenuEntry[] | Promise<readonly MenuEntry[]>
   readonly handleEvent?: (state: State, event: ViewEvent) => State | Promise<State>
   readonly isDirty?: (state: State) => boolean
-  readonly render: (state: State) => readonly VirtualDomNode[] | Promise<readonly VirtualDomNode[]>
+  readonly render: (state: State) => ViewRenderOutput | Promise<ViewRenderOutput>
   readonly renderActions?: (state: State) => readonly ViewAction[] | Promise<readonly ViewAction[]>
   readonly renderActionsDom?: (state: State) => readonly VirtualDomNode[]
   readonly renderFocus?: (
