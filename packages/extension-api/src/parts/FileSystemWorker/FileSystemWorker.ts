@@ -11,10 +11,13 @@ export const initializeFileSystemWorker = async (): Promise<void> => {
   if (fileSystemWorkerPromise) {
     return fileSystemWorkerPromise
   }
-  fileSystemWorkerPromise = LazyTransferMessagePortRpcParent.create({
-    commandMap: {},
-    send,
-  }).then((rpc) => {
+  // Older @lvce-editor/rpc versions return a promise, newer versions return the lazy rpc directly.
+  fileSystemWorkerPromise = Promise.resolve(
+    LazyTransferMessagePortRpcParent.create({
+      commandMap: {},
+      send,
+    }),
+  ).then((rpc) => {
     FileSystemWorker.set(rpc)
   })
   return fileSystemWorkerPromise
