@@ -11,10 +11,13 @@ export const initializeCacheWorker = async (): Promise<Rpc> => {
   if (cacheWorkerPromise) {
     return cacheWorkerPromise
   }
-  cacheWorkerPromise = LazyTransferMessagePortRpcParent.create({
-    commandMap: {},
-    send,
-  }).catch((error) => {
+  // Older @lvce-editor/rpc versions return a promise, newer versions return the lazy rpc directly.
+  cacheWorkerPromise = Promise.resolve(
+    LazyTransferMessagePortRpcParent.create({
+      commandMap: {},
+      send,
+    }),
+  ).catch((error) => {
     cacheWorkerPromise = undefined
     throw error
   })
