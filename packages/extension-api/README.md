@@ -51,6 +51,16 @@ const savedToken = await getSecret('access-token')
 await deleteSecret('access-token')
 ```
 
+## View errors
+
+A virtual dom view can return a standard error from `render` instead of its own error ui. The editor shows the same error ui that text editors use for missing files:
+
+```ts
+render() {
+  return { type: 'error', subType: 'file-not-found', uri }
+}
+```
+
 ## Workspace ports
 
 Declare `"onPorts:codespaces"` in the extension's `activation` array and register a provider after activating the API:

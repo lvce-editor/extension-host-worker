@@ -236,11 +236,13 @@ export type {
   ViewPreferredLocation,
   MenuEntry,
   ViewRegistrySnapshot,
+  ViewRenderOutput,
   ViewRenderResult,
   ViewScrollPosition,
   ViewSelection,
   VirtualDomViewInstance,
 } from './parts/View/View.ts'
+export type { ViewError, ViewFileNotFoundError } from './parts/ViewError/ViewError.ts'
 export { handleExtensionManagementMessagePort } from './parts/HandleExtensionManagementMessagePort/HandleExtensionManagementMessagePort.ts'
 export { createNodeRpc, createRpc } from './parts/Rpc/Rpc.ts'
 export type { Command } from './parts/Command/Command.ts'

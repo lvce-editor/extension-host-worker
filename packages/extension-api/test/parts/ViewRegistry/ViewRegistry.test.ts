@@ -1,7 +1,7 @@
 import { ExtensionManagementWorker } from '@lvce-editor/rpc-registry'
 import { deepStrictEqual, rejects, strictEqual, throws } from 'node:assert/strict'
 import { afterEach, beforeEach, test } from 'node:test'
-import type { View, VirtualDomViewInstance } from '../../../src/parts/View/View.ts'
+import type { View, ViewRenderOutput, VirtualDomViewInstance } from '../../../src/parts/View/View.ts'
 import { executeCommand, getCommandRegistrySnapshot } from '../../../src/parts/CommandRegistry/CommandRegistry.ts'
 import * as ViewletStates from '../../../src/parts/PublicViewletStates/PublicViewletStates.ts'
 import { getStatusBarItems } from '../../../src/parts/StatusBarItemProviderRegistry/StatusBarItemProviderRegistry.ts'
@@ -533,6 +533,157 @@ test('createViewInstance rejects invalid virtual dom', async () => {
   })
 
   await rejects(createViewInstance('sample.views.testing', 1), /view sample\.views\.testing render result must be valid virtual dom/)
+})
+
+const fileNotFoundDom = [
+  {
+    childCount: 2,
+    className: 'Viewlet TextEditorError',
+    role: 'alert',
+    type: 4,
+  },
+  {
+    childCount: 0,
+    className: 'EditorTextIcon EditorTextIconError MaskIcon MaskIconError',
+    type: 4,
+  },
+  {
+    childCount: 1,
+    className: 'TextEditorErrorMessage',
+    type: 4,
+  },
+  {
+    childCount: 0,
+    text: "File not found: 'file:///tmp/missing.heapsnapshot'",
+    type: 12,
+  },
+]
+
+test('createViewInstance renders the standard file not found ui for a file-not-found error', async () => {
+  registerView({
+    create() {
+      return {
+        render() {
+          return {
+            subType: 'file-not-found',
+            type: 'error',
+            uri: 'file:///tmp/missing.heapsnapshot',
+          } as const
+        },
+      }
+    },
+    id: 'sample.views.testing',
+    kind: 'virtualDom',
+  })
+
+  const result = await createViewInstance('sample.views.testing', 1)
+
+  deepStrictEqual(result, {
+    dom: fileNotFoundDom,
+    type: 'setDom',
+  })
+})
+
+test('stateful views can render a file-not-found error', async () => {
+  registerView({
+    createInitialState() {
+      return { uri: 'file:///tmp/missing.heapsnapshot' }
+    },
+    id: 'sample.views.testing',
+    kind: 'virtualDom',
+    render(state) {
+      return {
+        subType: 'file-not-found',
+        type: 'error',
+        uri: state.uri,
+      } as const
+    },
+  })
+
+  const result = await createViewInstance('sample.views.testing', 1)
+
+  deepStrictEqual(result, {
+    dom: fileNotFoundDom,
+    type: 'setDom',
+  })
+})
+
+test('renderViewInstance patches from virtual dom to the file not found ui', async () => {
+  let missing = false
+  registerView({
+    create() {
+      return {
+        render(): ViewRenderOutput {
+          if (missing) {
+            return {
+              subType: 'file-not-found',
+              type: 'error',
+              uri: 'file:///tmp/missing.heapsnapshot',
+            } as const
+          }
+          return [
+            {
+              childCount: 1,
+              type: 4,
+            },
+            {
+              childCount: 0,
+              text: 'Loading',
+              type: 12,
+            },
+          ]
+        },
+      }
+    },
+    id: 'sample.views.testing',
+    kind: 'virtualDom',
+  })
+  await createViewInstance('sample.views.testing', 1)
+  missing = true
+
+  const result = await renderViewInstance(1)
+
+  strictEqual(result.type, 'setPatches')
+  strictEqual(result.type === 'setPatches' && result.patches.length > 0, true)
+})
+
+test('createViewInstance rejects an unsupported render error subType', async () => {
+  registerView({
+    create() {
+      return {
+        render() {
+          return {
+            subType: 'permission-denied',
+            type: 'error',
+            uri: 'file:///tmp/missing.heapsnapshot',
+          } as unknown as readonly []
+        },
+      }
+    },
+    id: 'sample.views.testing',
+    kind: 'virtualDom',
+  })
+
+  await rejects(createViewInstance('sample.views.testing', 1), /view sample\.views\.testing render error has unsupported subType permission-denied/)
+})
+
+test('createViewInstance rejects a file-not-found error without uri', async () => {
+  registerView({
+    create() {
+      return {
+        render() {
+          return {
+            subType: 'file-not-found',
+            type: 'error',
+          } as unknown as readonly []
+        },
+      }
+    },
+    id: 'sample.views.testing',
+    kind: 'virtualDom',
+  })
+
+  await rejects(createViewInstance('sample.views.testing', 1), /view sample\.views\.testing file-not-found error is missing uri/)
 })
 
 test('createViewInstance passes requestRerender in context', async () => {

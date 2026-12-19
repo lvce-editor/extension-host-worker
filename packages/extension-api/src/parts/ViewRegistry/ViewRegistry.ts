@@ -19,6 +19,7 @@ import type {
 import { registerCommand } from '../CommandRegistry/CommandRegistry.ts'
 import * as ExtensionApiCommandRegistry from '../ExtensionApiCommandRegistry/ExtensionApiCommandRegistry.ts'
 import { ExtensionApiError } from '../ExtensionApiError/ExtensionApiError.ts'
+import { getViewErrorVirtualDom, isViewError } from '../GetViewErrorVirtualDom/GetViewErrorVirtualDom.ts'
 import * as ViewletStates from '../ViewletStates/ViewletStates.ts'
 import * as ViewStatusBarItems from '../ViewStatusBarItems/ViewStatusBarItems.ts'
 
@@ -336,6 +337,9 @@ const getVirtualDomInstance = (uid: number): VirtualDomViewInstance => {
 
 const renderDom = async (viewId: string, instance: VirtualDomViewInstance): Promise<readonly VirtualDomNode[]> => {
   const dom = await instance.render()
+  if (isViewError(dom)) {
+    return getViewErrorVirtualDom(viewId, dom)
+  }
   if (!Array.isArray(dom)) {
     throw new ExtensionApiError('view render result must be an array')
   }
