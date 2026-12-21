@@ -91,7 +91,7 @@ const mapSourceControlProvider = (provider: SourceControlProvider): RegisteredSo
     registeredProvider.getFeatures = () => provider.getFeatures!()
   }
   if (provider.getFileBefore) {
-    registeredProvider.getFileBefore = (uri) => provider.getFileBefore!(uri)
+    registeredProvider.getFileBefore = (uri, ref) => provider.getFileBefore!(uri, ref)
   }
   if (provider.getFileBeforeUri) {
     registeredProvider.getFileBeforeUri = (uri) => provider.getFileBeforeUri!(uri)
@@ -163,8 +163,10 @@ export const executeSourceControlGetFeatures = async (id: string): Promise<unkno
   return getProvider(id).getFeatures?.() ?? {}
 }
 
-export const executeSourceControlGetFileBefore = async (id: string, uri: string): Promise<unknown> => {
-  return getProvider(id).getFileBefore?.(uri)
+// The optional ref selects the version, for example 'INDEX' for the staged version of a file.
+// Without a ref, providers return the HEAD version.
+export const executeSourceControlGetFileBefore = async (id: string, uri: string, ref?: string): Promise<unknown> => {
+  return getProvider(id).getFileBefore?.(uri, ref)
 }
 
 export const executeSourceControlGetFileBeforeUri = async (id: string, uri: string): Promise<string> => {

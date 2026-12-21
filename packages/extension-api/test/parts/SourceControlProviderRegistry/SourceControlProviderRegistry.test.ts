@@ -3,6 +3,7 @@ import { afterEach, test } from 'node:test'
 import {
   executeSourceControlGetCurrentBranch,
   executeSourceControlGetDefaultCommitMessage,
+  executeSourceControlGetFileBefore,
   executeSourceControlGetFileBeforeUri,
   executeSourceControlGetProgress,
   registerSourceControlProvider,
@@ -11,6 +12,53 @@ import {
 
 afterEach(() => {
   resetSourceControlProviderRegistry()
+})
+
+test('executeSourceControlGetFileBefore passes the requested version to the provider', async () => {
+  registerSourceControlProvider({
+    getChangedFiles() {
+      return []
+    },
+    getFileBefore(uri, ref) {
+      return ref === 'INDEX' ? `index:${uri}` : `head:${uri}`
+    },
+    id: 'git',
+  })
+
+  strictEqual(await executeSourceControlGetFileBefore('git', 'src/a.ts', 'INDEX'), 'index:src/a.ts')
+  strictEqual(await executeSourceControlGetFileBefore('git', 'src/a.ts', 'HEAD'), 'head:src/a.ts')
+})
+
+test('executeSourceControlGetFileBefore reads the HEAD version without a ref', async () => {
+  const refs: unknown[] = []
+  registerSourceControlProvider({
+    getChangedFiles() {
+      return []
+    },
+    getFileBefore(uri, ref) {
+      refs.push(ref)
+      return `head:${uri}`
+    },
+    id: 'git',
+  })
+
+  strictEqual(await executeSourceControlGetFileBefore('git', 'src/a.ts'), 'head:src/a.ts')
+  strictEqual(refs.length, 1)
+  strictEqual(refs[0], undefined)
+})
+
+test('executeSourceControlGetFileBefore keeps single argument providers working', async () => {
+  registerSourceControlProvider({
+    getChangedFiles() {
+      return []
+    },
+    getFileBefore(uri: string) {
+      return `before:${uri}`
+    },
+    id: 'legacy',
+  })
+
+  strictEqual(await executeSourceControlGetFileBefore('legacy', 'src/a.ts', 'INDEX'), 'before:src/a.ts')
 })
 
 test('executeSourceControlGetFileBeforeUri uses the provider uri', async () => {

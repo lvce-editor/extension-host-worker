@@ -8,7 +8,7 @@ export interface RegisteredSourceControlProvider {
   readonly getCurrentBranch?: (cwd: string) => string | Promise<string>
   readonly getDefaultCommitMessage?: (cwd: string) => string | Promise<string>
   readonly getFeatures?: () => unknown | Promise<unknown>
-  readonly getFileBefore?: (uri: string) => unknown | Promise<unknown>
+  readonly getFileBefore?: (uri: string, ref?: string) => unknown | Promise<unknown>
   readonly getFileBeforeUri?: (uri: string) => string | Promise<string>
   readonly getFileDecorations?: (uris: readonly string[]) => unknown | Promise<unknown>
   readonly getGroups?: (cwd: string) => unknown | Promise<unknown>
