@@ -3,7 +3,7 @@ import { deepStrictEqual, rejects, strictEqual, throws } from 'node:assert/stric
 import { afterEach, beforeEach, test } from 'node:test'
 import type { View, ViewRenderOutput, VirtualDomViewInstance } from '../../../src/parts/View/View.ts'
 import { executeCommand, getCommandRegistrySnapshot } from '../../../src/parts/CommandRegistry/CommandRegistry.ts'
-import * as ViewletStates from '../../../src/parts/PublicViewletStates/PublicViewletStates.ts'
+import * as PublicViewletStates from '../../../src/parts/PublicViewletStates/PublicViewletStates.ts'
 import { getStatusBarItems } from '../../../src/parts/StatusBarItemProviderRegistry/StatusBarItemProviderRegistry.ts'
 import {
   createViewInstance,
@@ -460,9 +460,9 @@ test('ViewletStates.set replaces managed state and requests a rerender', async (
   })
   await createViewInstance('sample.views.testing', 1)
 
-  await ViewletStates.set(1, { count: 3 })
+  await PublicViewletStates.set(1, { count: 3 })
 
-  deepStrictEqual(ViewletStates.get(1), { count: 3 })
+  deepStrictEqual(PublicViewletStates.get(1), { count: 3 })
   deepStrictEqual(rerenderedUids, [1])
 })
 
@@ -481,7 +481,7 @@ test('disposing a stateful view removes its managed state', async () => {
 
   await disposeViewInstance(1)
 
-  throws(() => ViewletStates.get(1), /view state 1 not found/)
+  throws(() => PublicViewletStates.get(1), /view state 1 not found/)
 })
 
 test('stateful view command replaces the active state and requests a rerender', async () => {
