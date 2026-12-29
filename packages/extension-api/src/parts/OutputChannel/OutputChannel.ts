@@ -1,3 +1,4 @@
+import { ExtensionManagementWorker } from '@lvce-editor/rpc-registry'
 import type { OutputChannel } from '../OutputChannelHandle/OutputChannelHandle.ts'
 import type { OutputChannelRegistrySnapshot } from '../OutputChannelRegistrySnapshot/OutputChannelRegistrySnapshot.ts'
 import type { RegisteredOutputChannel } from '../RegisteredOutputChannel/RegisteredOutputChannel.ts'
@@ -26,7 +27,9 @@ const assertCanWrite = (id: string): void => {
 }
 
 class ExtensionOutputChannel implements OutputChannel {
+  #hasUnreportedChange = false
   readonly #id: string
+  #isReportingChange = false
   #pendingWrite: Promise<void> | undefined
 
   constructor(id: string) {
@@ -39,8 +42,31 @@ class ExtensionOutputChannel implements OutputChannel {
   }
 
   #queueWrite(write: () => Promise<void>): Promise<void> {
-    this.#pendingWrite = this.#initialize().then(write)
+    this.#pendingWrite = this.#initialize()
+      .then(write)
+      .then(() => {
+        void this.#reportChange()
+      })
     return this.#pendingWrite
+  }
+
+  // Lets open output views show the new content. Writes never wait for this, and
+  // changes made while a report is pending are combined into one more report.
+  async #reportChange(): Promise<void> {
+    this.#hasUnreportedChange = true
+    if (this.#isReportingChange) {
+      return
+    }
+    this.#isReportingChange = true
+    while (this.#hasUnreportedChange) {
+      this.#hasUnreportedChange = false
+      try {
+        await ExtensionManagementWorker.invoke('Extensions.handleOutputChannelChange', this.#id)
+      } catch {
+        // Older editor versions don't support change reports.
+      }
+    }
+    this.#isReportingChange = false
   }
 
   async append(text: string): Promise<void> {
