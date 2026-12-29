@@ -94,6 +94,14 @@ export {
   writeFile,
   type ReadAsObjectUrlResult,
 } from './parts/FileSystem/FileSystem.ts'
+export { registerFileRenameProvider, resetFileRenameProviderRegistry } from './parts/FileRenameProvider/FileRenameProvider.ts'
+export type {
+  FileRename,
+  FileRenameEdit,
+  FileRenameProvider,
+  FileRenameTextDocument,
+  FileRenameTextEdit,
+} from './parts/FileRenameProvider/FileRenameProvider.ts'
 export { registerFileChangeHandler, type FileChangeHandler, type FileChanges } from './parts/FileChangeHandler/FileChangeHandler.ts'
 export {
   executeFileSystemProviderGetOpenExternalPath,

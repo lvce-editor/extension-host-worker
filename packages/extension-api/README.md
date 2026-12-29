@@ -51,6 +51,29 @@ const savedToken = await getSecret('access-token')
 await deleteSecret('access-token')
 ```
 
+## File renames
+
+An extension can update other files when a file or folder is renamed or moved in the explorer, for example to adjust import paths. The provider runs before the rename, and its edits are applied after the rename has succeeded. Offsets refer to the content before the rename. Files that are moved use their new uri.
+
+```ts
+import { registerFileRenameProvider } from '@lvce-editor/api'
+
+registerFileRenameProvider({
+  id: 'example.fileRename',
+  async provideFileRenameEdits(files, textDocuments) {
+    return [{ edits: [{ deleted: 6, inserted: './b.ts', offset: 8 }], uri: 'file:///workspace/main.ts' }]
+  },
+})
+```
+
+The extension manifest declares the provider and the file extensions it handles. Folder renames are sent to every provider.
+
+```json
+{
+  "fileRenameProviders": [{ "id": "example.fileRename", "extensions": [".ts"] }]
+}
+```
+
 ## View errors
 
 A virtual dom view can return a standard error from `render` instead of its own error ui. The editor shows the same error ui that text editors use for missing files:
