@@ -108,5 +108,66 @@ test('executeEditorGutterDecorationProvider rejects an invalid decoration type',
     },
   })
 
-  await rejects(() => executeEditorGutterDecorationProvider(textDocument), /decoration type must be added, deleted, or modified/)
+  await rejects(() => executeEditorGutterDecorationProvider(textDocument), /decoration type must be added, deleted, modified, or command/)
+})
+
+test('executeEditorGutterDecorationProvider returns command decorations with their label, command id and args', async () => {
+  registerEditorGutterDecorationProvider({
+    id: 'sample.command',
+    provideEditorGutterDecorations() {
+      return [{ args: ['build', '/workspace/app'], commandId: 'sample.run', label: 'Run script', rowIndex: 4, type: 'command' }]
+    },
+  })
+
+  await deepStrictEqual(await executeEditorGutterDecorationProvider(textDocument), [
+    { args: ['build', '/workspace/app'], commandId: 'sample.run', label: 'Run script', rowIndex: 4, type: 'command' },
+  ])
+})
+
+test('executeEditorGutterDecorationProvider omits args when a command decoration has none', async () => {
+  registerEditorGutterDecorationProvider({
+    id: 'sample.command',
+    provideEditorGutterDecorations() {
+      return [{ commandId: 'sample.run', label: 'Run', rowIndex: 0, type: 'command' }]
+    },
+  })
+
+  await deepStrictEqual(await executeEditorGutterDecorationProvider(textDocument), [
+    { commandId: 'sample.run', label: 'Run', rowIndex: 0, type: 'command' },
+  ])
+})
+
+test('executeEditorGutterDecorationProvider rejects a command decoration without a label', async () => {
+  registerEditorGutterDecorationProvider({
+    id: 'sample.invalid',
+    // @ts-expect-error testing invalid provider result
+    provideEditorGutterDecorations() {
+      return [{ commandId: 'sample.run', rowIndex: 0, type: 'command' }]
+    },
+  })
+
+  await rejects(() => executeEditorGutterDecorationProvider(textDocument), /command decoration label must be a non-empty string/)
+})
+
+test('executeEditorGutterDecorationProvider rejects a command decoration without a command id', async () => {
+  registerEditorGutterDecorationProvider({
+    id: 'sample.invalid',
+    provideEditorGutterDecorations() {
+      return [{ commandId: '', label: 'Run', rowIndex: 0, type: 'command' }]
+    },
+  })
+
+  await rejects(() => executeEditorGutterDecorationProvider(textDocument), /command decoration commandId must be a non-empty string/)
+})
+
+test('executeEditorGutterDecorationProvider rejects command decoration args that are not an array', async () => {
+  registerEditorGutterDecorationProvider({
+    id: 'sample.invalid',
+    // @ts-expect-error testing invalid provider result
+    provideEditorGutterDecorations() {
+      return [{ args: 'build', commandId: 'sample.run', label: 'Run', rowIndex: 0, type: 'command' }]
+    },
+  })
+
+  await rejects(() => executeEditorGutterDecorationProvider(textDocument), /command decoration args must be an array/)
 })
