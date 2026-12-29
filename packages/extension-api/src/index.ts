@@ -46,10 +46,12 @@ export {
   refreshEditorGutterDecorations,
   registerEditorGutterDecorationProvider,
   resetEditorGutterDecorationProviderRegistry,
+  type EditorGutterCommandDecoration,
   type EditorGutterDecoration,
   type EditorGutterDecorationProvider,
   type EditorGutterDecorationTextDocument,
   type EditorGutterDecorationType,
+  type EditorGutterMarkerDecoration,
 } from './parts/EditorGutterDecorationApi/EditorGutterDecorationApi.ts'
 export {
   executeEditorLineDecorationProvider,
