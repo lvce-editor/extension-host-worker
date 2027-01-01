@@ -22,18 +22,59 @@ const assertCommand = (command: Pick<Command<never[]>, 'id' | 'execute'>): void 
   }
 }
 
-export const registerCommand = <Args extends readonly unknown[], Result>(command: Command<Args, Result>): Disposable => {
-  assertCommand(command)
+const addCommand = <Args extends readonly unknown[], Result>(command: Command<Args, Result>): void => {
   commands[command.id] = {
     execute(...args: readonly unknown[]): unknown | Promise<unknown> {
       return command.execute(...(args as Args))
     },
     id: command.id,
   }
+}
+
+const removeCommand = (id: string): void => {
+  delete commands[id]
+}
+
+export const registerCommand = <Args extends readonly unknown[], Result>(command: Command<Args, Result>): Disposable => {
+  assertCommand(command)
+  addCommand(command)
   ExtensionApiCommandRegistry.registerCommandMap(commandMap)
   return {
     dispose(): void {
-      delete commands[command.id]
+      removeCommand(command.id)
+    },
+  }
+}
+
+// Registers every command in the array. Either all commands are registered or none are:
+// the whole array is validated (including duplicate ids within the array) before any is added.
+// The returned disposable removes all of them; calling dispose more than once is a no-op.
+export const registerCommands = (newCommands: readonly Command<never[], unknown>[]): Disposable => {
+  if (!Array.isArray(newCommands)) {
+    throw new ExtensionApiError('commands must be an array')
+  }
+  const ids = new Set<string>()
+  for (const command of newCommands) {
+    assertCommand(command)
+    if (ids.has(command.id)) {
+      throw new ExtensionApiError(`command ${command.id} is already registered`)
+    }
+    ids.add(command.id)
+  }
+  for (const command of newCommands) {
+    addCommand(command)
+  }
+  ExtensionApiCommandRegistry.registerCommandMap(commandMap)
+  let disposed = false
+  return {
+    dispose(): void {
+      if (disposed) {
+        return
+      }
+      disposed = true
+      for (const id of ids) {
+        removeCommand(id)
+      }
     },
   }
 }
