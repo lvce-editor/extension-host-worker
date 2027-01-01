@@ -29,7 +29,7 @@ export {
   type ConfigurationDefinition,
 } from './parts/Preferences/Preferences.ts'
 export { deleteSecret, getSecret, storeSecret } from './parts/SecretStorage/SecretStorage.ts'
-export { registerCommand } from './parts/CommandRegistry/CommandRegistry.ts'
+export { registerCommand, registerCommands } from './parts/CommandRegistry/CommandRegistry.ts'
 export { registerDebugProvider, resetDebugProviderRegistry } from './parts/Debug/Debug.ts'
 export {
   formatDocument,

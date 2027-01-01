@@ -1,0 +1,16 @@
+{
+  "browser": "main.ts",
+  "id": "sample.isolated-extension-command-array",
+  "isolated": true,
+  "activation": ["onCommand:isolatedCommandArray.upper", "onCommand:isolatedCommandArray.add"],
+  "commands": [
+    {
+      "id": "isolatedCommandArray.upper",
+      "label": "Uppercase From Isolated Extension"
+    },
+    {
+      "id": "isolatedCommandArray.add",
+      "label": "Add From Isolated Extension"
+    }
+  ]
+}

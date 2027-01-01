@@ -20,6 +20,18 @@ export const main = () => {
 }
 ```
 
+To register several commands at once, pass an array to `registerCommands`. The whole array is validated first (including duplicate ids within it), so if any entry is invalid nothing is registered. The returned disposable removes all of them.
+
+```ts
+import { registerCommands } from '@lvce-editor/api'
+
+const disposable = registerCommands([
+  { id: 'example.hello', execute: () => 'hello' },
+  { id: 'example.bye', execute: () => 'bye' },
+])
+disposable.dispose()
+```
+
 The package is published as unbundled ESM with TypeScript declaration files, so extensions can bundle it with their own build tooling.
 
 Extensions running on Electron or a remote host can request the editor's user data directory as a `file:` URI. The call throws on the web platform.
