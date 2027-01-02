@@ -6,7 +6,7 @@ export const name = 'sample.quick-input-cancel'
 export const skip = true
 
 export const test: Test = async ({ expect, Extension, FileSystem, KeyBoard, Locator, Main }) => {
-  await Extension.addWebExtension(new URL(`../fixtures/${name}`, import.meta.url).toString())
+  await using _extension = await Extension.addWebExtension(new URL(`../fixtures/${name}`, import.meta.url).toString())
 
   // create a test file to trigger activation
   const tmpDir = await FileSystem.getTmpDir()

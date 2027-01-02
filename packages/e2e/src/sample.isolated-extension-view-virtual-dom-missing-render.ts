@@ -7,7 +7,7 @@ export const skip = true
 
 export const test: Test = async ({ ActivityBar, expect, Extension, Locator }) => {
   const uri = new URL(`../fixtures/${name}`, import.meta.url).toString()
-  await Extension.addWebExtension(uri)
+  await using _extension = await Extension.addWebExtension(uri)
   await ActivityBar.toggleActivityBarItem('sample.views.virtualDomMissingRender')
 
   const errorMessage = Locator('.ViewletErrorMessage')

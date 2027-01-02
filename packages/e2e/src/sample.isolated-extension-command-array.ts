@@ -4,7 +4,7 @@ export const name = 'sample.isolated-extension-command-array'
 
 export const test: Test = async ({ Command, Extension }) => {
   const uri = import.meta.resolve(`../fixtures/${name}`)
-  await Extension.addWebExtension(uri)
+  await using _extension = await Extension.addWebExtension(uri)
 
   const upper = await Command.execute('ExtensionHost.executeCommand', 'isolatedCommandArray.upper', 'ready')
   if (upper !== 'READY') {

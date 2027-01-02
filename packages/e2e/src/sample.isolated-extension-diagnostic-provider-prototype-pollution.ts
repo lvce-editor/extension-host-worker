@@ -4,11 +4,12 @@ export const name = 'sample.isolated-extension-diagnostic-provider-prototype-pol
 
 export const test: Test = async ({ Command, Extension }) => {
   const uri = import.meta.resolve(`../fixtures/${name}`)
-  await Extension.addWebExtension(uri)
+  await using _extension = await Extension.addWebExtension(uri)
 
-  const diagnostics = (await Command.execute('ExtensionHost.executeCommand', 'isolatedDiagnosticPrototypePollution.getDiagnostics')) as Array<
-    Record<string, unknown>
-  >
+  const diagnostics = await Command.execute<Array<Record<string, unknown>>>(
+    'ExtensionHost.executeCommand',
+    'isolatedDiagnosticPrototypePollution.getDiagnostics',
+  )
   const diagnostic = diagnostics[0]
   if (!diagnostic || diagnostic.message !== 'prototype payload') {
     throw new Error(`Expected diagnostic carrying __proto__ as data, got ${JSON.stringify(diagnostics)}`)
@@ -20,9 +21,10 @@ export const test: Test = async ({ Command, Extension }) => {
     throw new Error('Diagnostic payload changed an object prototype')
   }
 
-  const cleanDiagnostics = (await Command.execute('ExtensionHost.executeCommand', 'isolatedDiagnosticPrototypePollution.getDiagnostics')) as Array<
-    Record<string, unknown>
-  >
+  const cleanDiagnostics = await Command.execute<Array<Record<string, unknown>>>(
+    'ExtensionHost.executeCommand',
+    'isolatedDiagnosticPrototypePollution.getDiagnostics',
+  )
   if (cleanDiagnostics[0]?.message !== 'clean diagnostic') {
     throw new Error(`Expected a clean diagnostic after the prototype payload, got ${JSON.stringify(cleanDiagnostics)}`)
   }

@@ -7,7 +7,7 @@ export const skip = 1
 
 export const test: Test = async ({ ActivityBar, expect, Extension, Locator }) => {
   const uri = new URL(`../fixtures/${name}`, import.meta.url).toString()
-  await Extension.addWebExtension(uri)
+  await using _extension = await Extension.addWebExtension(uri)
 
   const item = Locator('.ActivityBarItem[title="Testing"]')
   await expect(item).toBeVisible()

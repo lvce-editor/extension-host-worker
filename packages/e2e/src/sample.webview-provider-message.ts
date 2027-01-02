@@ -5,9 +5,9 @@ export const name = 'sample.webview-provider-message'
 // Skip reason: Requires the integrated editor runtime and its extension webview provider.
 export const skip = true
 
-export const test: Test = async ({ Extension, FileSystem, Main, WebView }) => {
+export const test: Test = async ({ expect, Extension, FileSystem, Main, WebView }) => {
   // arrange
-  await Extension.addWebExtension(new URL(`../fixtures/${name}`, import.meta.url).toString())
+  await using _extension = await Extension.addWebExtension(new URL(`../fixtures/${name}`, import.meta.url).toString())
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/test.xyz`, `a`)
 
@@ -18,5 +18,5 @@ export const test: Test = async ({ Extension, FileSystem, Main, WebView }) => {
   const webView = await WebView.fromId('xyz')
   const body = webView.locator('body')
 
-  await webView.expect(body).toHaveText('124')
+  await expect(body).toHaveText('124')
 }

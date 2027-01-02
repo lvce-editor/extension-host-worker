@@ -6,7 +6,7 @@ export const name = 'sample.quick-pick-cancel'
 export const skip = 1
 
 export const test: Test = async ({ expect, Extension, KeyBoard, Locator, QuickPick }) => {
-  await Extension.addWebExtension(import.meta.resolve('../fixtures/sample.quick-pick'))
+  await using _extension = await Extension.addWebExtension(import.meta.resolve('../fixtures/sample.quick-pick'))
 
   const result = Locator('.StatusBarItem[name="quickpick.result"]')
   await expect(result).toBeVisible()

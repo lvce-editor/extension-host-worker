@@ -7,7 +7,7 @@ export const skip = true
 
 export const test: Test = async ({ ActivityBar, Command, expect, Extension, Locator }) => {
   const uri = new URL(`../fixtures/${name}`, import.meta.url).toString()
-  await Extension.addWebExtension(uri)
+  await using _extension = await Extension.addWebExtension(uri)
   await ActivityBar.toggleActivityBarItem('sample.views.virtualDomEventError')
 
   await Command.execute('Extensions.dispatchViewEvent', 'sample.views.virtualDomEventError', 1, {

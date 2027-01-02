@@ -27,6 +27,6 @@ const expectCommandToThrow = async (Command: Pick<Parameters<Test>[0]['Command']
 
 export const test: Test = async ({ Command, Extension }) => {
   const uri = import.meta.resolve(`../fixtures/${name}`)
-  await Extension.addWebExtension(uri)
+  await using _extension = await Extension.addWebExtension(uri)
   await expectCommandToThrow(Command, 'isolated completion failed')
 }

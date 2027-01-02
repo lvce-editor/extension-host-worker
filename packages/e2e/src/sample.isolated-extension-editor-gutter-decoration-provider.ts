@@ -3,7 +3,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 export const name = 'sample.isolated-extension-editor-gutter-decoration-provider'
 
 export const test: Test = async ({ Command, Extension }) => {
-  await Extension.addWebExtension(import.meta.resolve(`../fixtures/${name}`))
+  await using _extension = await Extension.addWebExtension(import.meta.resolve(`../fixtures/${name}`))
 
   const decorations = await Command.execute(
     'ExtensionHost.executeCommand',

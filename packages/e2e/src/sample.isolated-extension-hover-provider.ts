@@ -7,7 +7,7 @@ export const skip = true
 
 export const test: Test = async ({ Command, Extension }) => {
   const uri = import.meta.resolve(`../fixtures/${name}`)
-  await Extension.addWebExtension(uri)
+  await using _extension = await Extension.addWebExtension(uri)
   await Command.execute('ExtensionHostTextDocument.syncFull', '/test.xyz', 1, 'xyz', 'sample')
 
   const hover = await Command.execute('ExtensionHostHover.execute', 1, 0)

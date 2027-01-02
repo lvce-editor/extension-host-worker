@@ -7,7 +7,7 @@ export const skip = true
 
 export const test: Test = async ({ expect, Extension, FileSystem, Locator, Main }) => {
   // arrange - load the extension that passes invalid quick pick items
-  await Extension.addWebExtension(new URL(`../fixtures/${name}`, import.meta.url).toString())
+  await using _extension = await Extension.addWebExtension(new URL(`../fixtures/${name}`, import.meta.url).toString())
 
   // create a test file to trigger activation
   const tmpDir = await FileSystem.getTmpDir()

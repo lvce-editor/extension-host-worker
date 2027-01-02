@@ -5,7 +5,7 @@ export const name = 'viewlet.main-save-extension-filesystem'
 export const test: Test = async ({ Editor, Extension, FileSystem, Main, Workspace }) => {
   await Workspace.openTmpDir()
   const extensionUri = new URL('../fixtures/sample.filesystem-save', import.meta.url).toString().replace(/\/$/, '')
-  await Extension.addWebExtension(extensionUri)
+  await using _extension = await Extension.addWebExtension(extensionUri)
   await Extension.enableWorkspace('sample.filesystem-save')
   const uri = 'save-test:///note.txt'
   await Main.openUri(uri)
