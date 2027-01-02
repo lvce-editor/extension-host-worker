@@ -4,7 +4,7 @@ export const name = 'sample.isolated-extension-authentication-provider'
 
 export const test: Test = async ({ Command, Extension }) => {
   const uri = import.meta.resolve(`../fixtures/${name}`)
-  await Extension.addWebExtension(uri)
+  await using _extension = await Extension.addWebExtension(uri)
 
   const sessions = await Command.execute('ExtensionHost.executeCommand', 'isolatedAbout.getSessions', ['profile'])
   const firstSession = Array.isArray(sessions) ? sessions[0] : undefined
@@ -32,7 +32,12 @@ export const test: Test = async ({ Command, Extension }) => {
     throw new Error(`Expected provider identities without session data, got ${JSON.stringify(snapshot)}`)
   }
 
-  const createdSession = await Command.execute('ExtensionHost.executeCommand', 'isolatedAbout.createSession', ['email'])
+  const createdSession = await Command.execute<{
+    readonly accessToken: string
+    readonly account?: { readonly id: string; readonly label: string }
+    readonly id: string
+    readonly scopes: readonly string[]
+  }>('ExtensionHost.executeCommand', 'isolatedAbout.createSession', ['email'])
   if (
     !createdSession ||
     createdSession.id !== 'sample-session' ||

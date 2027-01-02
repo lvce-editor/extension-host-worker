@@ -11,7 +11,7 @@ const expectAddWebExtensionToThrow = async (
   expectedMessage: string,
 ): Promise<void> => {
   try {
-    await Extension.addWebExtension(uri)
+    await using _extension = await Extension.addWebExtension(uri)
   } catch (error) {
     if (error instanceof Error && error.message.includes(expectedMessage)) {
       return

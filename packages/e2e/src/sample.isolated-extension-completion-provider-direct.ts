@@ -7,8 +7,8 @@ export const skip = true
 
 export const test: Test = async ({ Command, Extension }) => {
   const uri = import.meta.resolve(`../fixtures/${name}`)
-  await Extension.addWebExtension(uri)
-  const completions = await Command.execute(
+  await using _extension = await Extension.addWebExtension(uri)
+  const completions = await Command.execute<readonly { readonly label: string; readonly type: number }[]>(
     'Extensions.executeCompletionProvider',
     {
       languageId: 'javascript',

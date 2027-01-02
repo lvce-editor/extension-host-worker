@@ -4,7 +4,7 @@ export const name = 'sample.isolated-extension-source-control-provider'
 
 export const test: Test = async ({ Command, Extension }) => {
   const uri = import.meta.resolve(`../fixtures/${name}`)
-  await Extension.addWebExtension(uri)
+  await using _extension = await Extension.addWebExtension(uri)
 
   const changedFiles = await Command.execute('ExtensionHost.executeCommand', 'isolatedSourceControl.getChangedFiles')
   if (JSON.stringify(changedFiles) !== JSON.stringify([{ file: '/workspace/isolated-added.txt', status: 1 }])) {

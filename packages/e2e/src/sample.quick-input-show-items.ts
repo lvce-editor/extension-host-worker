@@ -8,7 +8,7 @@ export const skip = true
 export const test: Test = async ({ expect, Extension, Locator, Main, QuickPick }) => {
   await Main.closeAllEditors()
   const uri = import.meta.resolve(`../fixtures/${name}`)
-  await Extension.addWebExtension(uri)
+  await using _extension = await Extension.addWebExtension(uri)
   await QuickPick.open()
   await QuickPick.setValue('>quickPickSample')
 

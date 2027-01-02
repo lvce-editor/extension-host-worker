@@ -5,16 +5,16 @@ export const name = 'sample.isolated-extension-confirm-prompt'
 export const test: Test = async ({ Command, Dialog, Extension }) => {
   const prompts: Array<{ message: string; options: Record<string, string> }> = []
   // The runtime forwards the prompt arguments to the registered callback.
-  await Dialog.mockConfirm((...args: [message: string, options: Record<string, string>] | []) => {
-    const [message, options] = args
-    if (message === undefined || options === undefined) {
+  await Dialog.mockConfirm((message, ...args) => {
+    const [options] = args
+    if (options === undefined) {
       throw new Error('Expected confirm prompt arguments')
     }
-    prompts.push({ message, options })
+    prompts.push({ message, options: options as Record<string, string> })
     return false
   })
   const uri = import.meta.resolve('../fixtures/sample.isolated-extension-api-coverage')
-  await Extension.addWebExtension(uri)
+  await using _extension = await Extension.addWebExtension(uri)
   const confirmed = await Command.execute('ExtensionHost.executeCommand', 'isolatedApiCoverage.run', 'host-confirm-prompt')
   if (confirmed !== false) {
     throw new Error(`Expected confirm cancellation, got ${JSON.stringify(confirmed)}`)

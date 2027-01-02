@@ -19,7 +19,7 @@ const expectCommandToThrow = async (Command: Pick<Parameters<Test>[0]['Command']
 
 export const test: Test = async ({ Command, Extension }) => {
   const uri = import.meta.resolve(`../fixtures/${name}`)
-  await Extension.addWebExtension(uri)
+  await using _extension = await Extension.addWebExtension(uri)
   await Command.execute('ExtensionHostTextDocument.syncFull', '/test.js', 1, 'javascript', 'const value = 1')
   await expectCommandToThrow(Command, 'invalid diagnostic result: diagnostic must be of type array')
 }
